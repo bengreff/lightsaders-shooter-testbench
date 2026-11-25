@@ -33,6 +33,17 @@
     </header>
     <label class="field" title="Which version of the shooter design to simulate">Variant <select id="variant" title="Which version of the shooter design to simulate"></select></label>
     <div id="vdesc" class="dim small sub"></div>
+    <section id="febio" hidden title="FEBio recordings: full-deformation finite-element shots of the foam-lined hood, played back as recorded (no physics runs on the page)">
+      <h2>FEBio recording</h2>
+      <label class="field" title="Which recorded FEBio shot (ball, wheel speed, entry seed)">Shot <select id="fb-shot"></select></label>
+      <div class="row"><button id="fb-play" class="primary" title="Play the recording (FIRE / space does the same)">PLAY <kbd>space</kbd></button>
+        <button id="fb-pause" title="Pause the playback">PAUSE</button>
+        <label class="field" title="Slow motion: real seconds per simulated second">Slow <select id="fb-slow"><option value="1">1x</option><option value="5">5x</option><option value="20" selected>20x</option><option value="100">100x</option><option value="400">400x</option></select></label></div>
+      <input type="range" id="fb-scrub" min="0" max="1000" value="0" title="Scrub through the shot" style="width:100%">
+      <div class="small mono" id="fb-time"></div>
+      <div class="small dim">Skin colour = foam compression under it: <span style="color:#9fd3c7">0</span> / <span style="color:#fad959">23 %</span> / <span style="color:#f27333">47 %</span> / <span style="color:#bf1a1a">70 %</span> of the foam thickness.</div>
+      <div id="fb-num"></div>
+    </section>
 
     <section>
       <h2>Ball</h2><div class="sub">which ball is loaded</div>
@@ -47,7 +58,7 @@
         <div class="slider" data-key="elev" title="Launch angle wanted above horizontal as the ball leaves the hood" data-min="50" data-max="88" data-step="0.5" data-unit="deg" data-fmt="1">Target exit angle</div>
       </div>
       <div id="sliders-direct">
-        <div class="slider" data-key="rpm" title="Flywheel speed the motor controller holds" data-min="1600" data-max="4400" data-step="25" data-unit="rpm" data-fmt="0">Flywheel speed</div>
+        <div class="slider" data-key="rpm" title="Flywheel speed the motor controller holds" data-min="800" data-max="4400" data-step="25" data-unit="rpm" data-fmt="0">Flywheel speed</div>
         <div class="slider" data-key="arm" title="Hood angle from its middle position; higher means a steeper shot" data-min="-20" data-max="20" data-step="0.25" data-unit="deg" data-fmt="2" data-sign="1">Hood angle</div>
       </div>
       <div id="solved" class="small mono" title="The wheel speed and hood angle used for this shot, or the shot the calibration predicts"></div>
@@ -61,6 +72,17 @@
       </div>
     </section>
 
+    <section id="flowerSec" hidden title="The FLOWER funnel on v5's flywheel axle (one swing servo; the push-rod extends the slides as it swings) and a FLOWER behind the robot (field CAD), robot flush">
+      <h2>FLOWER</h2><div class="sub">the funnel, a FLOWER behind the robot</div>
+      <div class="actions">
+        <button id="fl-on" title="Put the robot (drawn only) and a FLOWER behind it (robot flush, centred), and the FLOWER camera">FLOWER</button>
+        <button id="fl-deploy" title="Swing the funnel onto the FLOWER (the servo's modelled torque; the rod extends the slides)">DEPLOY</button>
+        <button id="fl-stow" title="Swing the funnel back behind the turret">STOW</button>
+        <button id="fl-lobP" title="Lob a POLLEN into the FLOWER (the preset: main.js LOB)">LOB POLLEN</button>
+        <button id="fl-lobN" title="Lob a NECTAR into the FLOWER (the preset: main.js LOB)">LOB NECTAR</button>
+      </div>
+      <div id="fl-live" class="small mono" title="Funnel swing (0 = on the FLOWER), slide extension, swing servo torque at its shaft; balls resting inside the FLOWER's tube"></div>
+    </section>
     <section>
       <h2>Live</h2><div class="sub">what the shooter is doing now</div>
       <div class="card live">

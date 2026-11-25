@@ -53,7 +53,8 @@ export class Servos {
     this.S = {};
     for (const [k, s] of Object.entries(this.spec)) {
       this.S[k] = { aid: sim.actuatorId(s.actuator), qadr: sim.qadr(s.joint), vadr: sim.vadr(s.joint), speed: s.speed,
-        deadband: s.deadband || 0, rigid: !!s.rigid, tgt: 0, cmd: 0, held: undefined, model: s.model || null, w: 0, tau: 0, Iprev: null };
+        deadband: s.deadband || 0, rigid: !!s.rigid, tgt: s.init ?? 0, cmd: s.init ?? 0, held: undefined, model: s.model || null, w: 0, tau: 0, Iprev: null,
+        tq: s.torque_model || null, init: s.init ?? 0 };
     }
   }
   set(k, target) { this.S[k].tgt = target; }
@@ -121,6 +122,22 @@ export class Servos {
     const dt = sim.timestep;
     for (const k in this.S) {
       const s = this.S[k];
+      if (s.tq) {                                     // a torque servo (the FLOWER funnel's swing): DC motor behind its P+D loop, its torque
+        const M = s.tq, th = sim.qpos[s.qadr], w = sim.qvel[s.vadr];   // goes into MuJoCo (gear = ratio): gravity, the rod, ball hits all load it
+        let goal = s.tgt; const C = s.creep;           // slow approach at BOTH ends (onto the FLOWER, onto the stow posts): full speed to C.zone
+        if (s.spTgt !== s.tgt) { s.sp = undefined; s.spTgt = s.tgt; }   // from the target, then the setpoint creeps at C.v (a full-speed stop
+        if (C && Math.abs(th - s.tgt) > C.tol) {       // loads the slides to ~340 N in the sim; at 40 deg/s ~41 N)
+          const dir = Math.sign(s.tgt - th), edge = s.tgt - dir * C.zone;
+          if (s.sp === undefined) s.sp = Math.abs(th - s.tgt) > C.zone ? edge : th;
+          if (dir * (th - edge) > -C.tol) s.sp = dir < 0 ? Math.max(s.tgt, s.sp - C.v * sim.timestep) : Math.min(s.tgt, s.sp + C.v * sim.timestep);
+          goal = s.sp;
+        }
+        let e = (goal - th) * M.ratio; e = Math.sign(e) * Math.max(Math.abs(e) - M.db, 0);
+        const ws = w * M.ratio, V = Math.max(-1, Math.min(1, (e - M.Td * ws) / M.e_sat));
+        s.tau = M.stall * (V - ws / M.w0); s.cmd = th; s.w = w;
+        sim.ctrlv[s.aid] = s.tau;
+        continue;
+      }
       if (s.model) {                                  // the modelled servo (v5 hood): its motion from torque, not a slew
         const st = { sp: s.sp ?? s.cmd, goal: 0, th: s.cmd, w: s.w, Iprev: s.Iprev, tau: s.tau };
         Servos.stepSetpoint(s.model, st, s.tgt, dt); st.goal = Servos.commandFor(s.model, st.sp);
@@ -158,10 +175,14 @@ export class V5Chain {
     for (let i = 1; i < K.length; i++) if (x <= K[i][0]) return K[i - 1][1] + (x - K[i - 1][0]) / (K[i][0] - K[i - 1][0]) * (K[i][1] - K[i - 1][1]);
     return K[K.length - 1][1];
   }
-  place(sim) { const th = sim.qpos[this.qa]; for (const f of this.F) { sim.qpos[f.q] = V5Chain.map(f.k, th); sim.qvel[f.v] = 0; } }
+  place(sim) { const th = sim.qpos[this.qa]; for (const f of this.F) { sim.qpos[f.q] = f.last = V5Chain.map(f.k, th); sim.qvel[f.v] = 0; } }
+  /** each follower at its map value, moving at the map's own rate (its change since the last step). Before 2026-11-25 the rate was taken
+   *  from the follower's integrated position, so whatever the last step of a move left (the lower half landing on its stop at ~350 deg/s)
+   *  came back every step with the sign flipped: after every hood swing the POLLEN lower half chattered at +-4.4 rad/s (+-0.025 deg) and
+   *  the NECTAR central tooth at +-1.1 rad/s for good, and a POLLEN fed onto that chattering entry jammed 12 of 30 times at 1000 rpm. */
   preStep(sim) {
     const th = sim.qpos[this.qa], dt = sim.timestep;
-    for (const f of this.F) { const q = V5Chain.map(f.k, th); sim.qvel[f.v] = (q - sim.qpos[f.q]) / dt; sim.qpos[f.q] = q; }
+    for (const f of this.F) { const q = V5Chain.map(f.k, th); sim.qvel[f.v] = (q - (f.last ?? q)) / dt; sim.qpos[f.q] = f.last = q; }
   }
 }
 
@@ -682,6 +703,8 @@ export class Shooter {
     this.balls.forEach((b, k) => {
       if (live.has(b)) return;                      // a ball still being shot is never parked (it can dip into the hood)
       const o = 3 * b.body;
+      const kz = this.keepZone;                     // FLOWER mode: a ball in or on the FLOWER stays; one that reached its bottom (fell
+      if (kz && Math.hypot(X[o] - kz.x, X[o + 1] - kz.y) < kz.r && X[o + 2] < kz.top && X[o + 2] > kz.bottom) return;   // through) despawns
       if (X[o] < 2.0 && (X[o + 2] < 0.06 || Math.abs(X[o + 1]) > 2.5 || (Math.abs(X[o + 1]) < 0.6 && X[o + 2] < h + 0.3 && V[b.vadr + 2] < -0.5))) this.park(b, k);
     });
   }

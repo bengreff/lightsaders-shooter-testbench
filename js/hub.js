@@ -19,6 +19,10 @@ export class Hub {
       aid: sim.actuatorId(w.actuator), target: Hub.ticks(w, w.target_rpm / (w.ratio ?? 1) / 60 * w.tpr), ring: [], vel: 0, integ: 0, u: 0,
     }));
     this.next_sample = 0;
+    // a reset puts the sim clock back to 0: a feed time from before it would read as "just fed" until the clock passes it again, holding
+    // law pro in its fast gains with the integral frozen (found 2026-11-25: after a reset, ~+1 % at 1100 rpm, outside READY, for as long
+    // as the run before it lasted; the video's FLOWER lob and the page's Reset sim)
+    this.fedAt = undefined;
   }
 
   /** The target the hub gets (ticks/s). int_ticks (the team's robot code, exact): DcMotorEx.setVelocity(ticks/s) as the FTC SDK sends

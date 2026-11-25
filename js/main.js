@@ -9,6 +9,8 @@ import { fetchVariant } from './assets.js';
 import { CalMap } from './calib.js';
 import { Strip } from './charts.js';
 import { markdown } from './markdown.js';
+import { FebioPlayer } from './febio_play.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d) => (x == null || !isFinite(x) ? '-' : (+x).toFixed(d));
@@ -20,13 +22,13 @@ const ROBOT_BURST_TITLE = 'ROBOT CODE (BiobuzzTeleopV4, gamepad2 Y held): 4 ball
 
 const VIEWS = [  // name, azimuth, elevation, distance (MuJoCo free camera, as testbench.py), look-at (null: the shooter)
   ['ISO', 135, -20, 0.95, null], ['SIDE', 180, -2, 0.9, null], ['FRONT', 60, -12, 1.0, null], ['TOP', 180, -88, 0.9, null],
-  ['FLIGHT', 160, -8, 3.2, [0, 0.9, 1.0]]];
+  ['FLIGHT', 160, -8, 3.2, [0, 0.9, 1.0]], ['FLOWER', 180, -8, 1.7, [0, 0.15, 0.42]]];
 
 const app = window.app = {
   mj: null, sim: null, shooter: null, view: null, manifest: null, variant: null, variants: [], base: null,
   map: null, maps: {},               // the calibration in use, and browser recalibrations per variant id
   s: { ball: 'pollen', mode: 'target', speed: 6.0, elev: 72.5, rpm: 2600, arm: 0, sq_pollen: 2.4, sq_nectar: 1.0,
-       feeder_u: 1.0, lift_n: 1.0, burst: 6, slow: 1, auto: false, paused: false, view: 0, jitter: true, vary: true, collision: false, loop: null },
+       feeder_u: 1.0, lift_n: 1.0, flower: false, deploy: false, burst: 6, slow: 1, auto: false, paused: false, view: 0, jitter: true, vary: true, collision: false, loop: null },
   queue: 0, queueActive: false, lastFeed: null, tracker: null, recov: null, shots: [], cmd: [0, 2600, true],
   achieved: 0, fps: 60,
   prof: { phys: 0, draw: 0, frames: 0, steps: 0 },   // ms per frame accumulators (app.prof; reset by hand)
@@ -75,6 +77,8 @@ async function boot() {
       const S = app.shooter.servos.S.angle; S.cmd = S.sp = S.tgt; S.w = 0; S.Iprev = null; app.sim.qpos[S.qadr] = S.cmd; app.shooter.chain.place(app.sim); app.sim.forward();
     }
     if (q.get('mixed') !== null) { app.s.burst = Math.max(2, +q.get('mixed') || 4); startMixed(); }   // ?mixed=4: a MIXED burst on load
+    if (q.get('flower') !== null && app.manifest.flower) {   // ?flower (deployed) / ?flower=stowed: FLOWER mode on load
+      app.s.flower = true; app.s.deploy = q.get('flower') !== 'stowed'; setView(VIEWS.findIndex((v) => v[0] === 'FLOWER')); flowerApply(); }
     if (q.get('zoom') !== null) app.zoom = +q.get('zoom');
     if (q.get('view') !== null) setView(+q.get('view'));
     if (q.get('az') !== null || q.get('look') !== null) {  // ?az=&el=&look=x,y,z (m, page frame): aim the camera at a detail (stills)
@@ -83,6 +87,12 @@ async function boot() {
         lookat: q.get('look') ? q.get('look').split(',').map(Number) : (V?.lookat || [0, -0.03, h - 0.04]) });
     }
     syncUi();
+  }
+  if (q.get('video') !== null) {                       // ?video: the demo-video mode (js/video.js): the page stops its own loop, the
+    app.videoMode = true;                              // video script steps the physics frame by frame and draws (offline render)
+    const { Video } = await import('./video.js');
+    app.video = new Video(app, { apply, setView, setCad, flowerApply, flowerLive, flowerLob, startMixed, fireOne, syncUi, VIEWS, LOB });
+    await app.video.init();
   }
   fetch('assets/about.md', { cache: 'no-cache' }).then((r) => r.ok ? r.text() : '').then((t) => { $('aboutBody').innerHTML = markdown(t); });
   requestAnimationFrame(frame);
@@ -139,6 +149,7 @@ async function loadVariant(id) {
   document.querySelector('.slider[data-key="lift_n"]').style.display = data.manifest.controller.v10?.press_body ? '' : 'none';
   app.tracker = null; app.queue = 0; app.recov = null; app.rburst = null; app.strip.clear();
   app._cmdKey = null; apply();
+  flowerApply();
   setView(app.s.view);
   $('vtitle').textContent = (v.group ? v.group + ': ' : '') + v.label;
   $('vdesc').textContent = v.describe || '';
@@ -147,7 +158,40 @@ async function loadVariant(id) {
     `timestep ${data.manifest.timestep * 1e3} ms, MuJoCo ${data.manifest.mujoco_version}`;
   history.replaceState(null, '', `?variant=${encodeURIComponent(v.id)}`);
   calInfo(); syncUi(); renderShot(); renderLog(); renderStats();
+  await setupPlayback(data);
   $('loading').classList.add('hide');
+}
+
+/** A playback variant (manifest.playback): FEBio recordings drawn over a hidden MuJoCo scene (js/febio_play.js); the physics is not stepped. */
+async function setupPlayback(data) {
+  if (app.player) { app.player.dispose(); app.player = null; }
+  $('febio').hidden = !data.manifest.playback;
+  if (!data.manifest.playback) return;
+  const P = app.player = new FebioPlayer(app.view, data.manifest, data.base);
+  const idx = await P.init();
+  $('fb-shot').innerHTML = idx.shots.map((s) => `<option value="${s.id}" title="${s.title || ''}">${s.label}</option>`).join('');
+  const show = async (id) => { const meta = await P.load(id); febioNumbers(meta); };
+  $('fb-shot').onchange = () => show($('fb-shot').value);
+  $('fb-play').onclick = () => P.play(); $('fb-pause').onclick = () => P.pause();
+  $('fb-slow').onchange = () => { P.slow = +$('fb-slow').value; }; P.slow = +$('fb-slow').value;
+  $('fb-scrub').oninput = () => { if (!P.rec) return; P.pause(); const ts = P.rec.meta.times; P.setTime(ts[0] + (+$('fb-scrub').value / 1000) * (P.rec.T - ts[0])); };
+  if (idx.view) app.view.setView(idx.view);
+  await show(idx.shots[0].id);
+}
+
+function febioNumbers(meta) {
+  const N = meta.numbers, rows = [];
+  const f = (x, d) => (x == null || !isFinite(x) ? '-' : (+x).toFixed(d));
+  for (const b of N.balls) {
+    rows.push(['ball', `${b.type} (seed ${b.seed})`], ['exit speed', `${f(b.speed_mps, 2)} m/s`], ['elevation', `${f(b.elev_deg, 1)} deg`],
+      ['sideways', `${f(b.side_deg, 2)} deg`], ['spin', `${f(b.spin_mag, 0)} rad/s (about x ${f(b.backspin_x, 0)})`], ['exit time', `${f(1000 * b.t_exit, 1)} ms`],
+      ['entry', meta.g && meta.g.SY != null ? `restarted just before the flywheel (free flight, ${f(Math.hypot(meta.g.SVY, meta.g.SVZ) / 1000, 2)} m/s), not from the bore`
+        : `r ${f(b.entry.r_mm, 1)} mm, ${f(b.entry.speed / 1000, 2)} m/s, tilt ${f(b.entry.tilt_deg, 1)} deg`]);
+  }
+  rows.push(['wheel', `${f(N.rpm0, 0)} -> min ${f(N.rpm_min, 0)} rpm (-${f(N.drop_pct, 1)} %)${N.fly_held ? ', derived: the run held the speed' : ''}`], ['wheel energy', `${f(N.wheel_energy_drop_J, 3)} J taken`],
+    ['foam', `${N.foam}, ${f(N.H, 0)} mm, peak compression ${f(100 * N.foam_comp_peak, 0)} %`],
+    ['skin', `${N.skin_mm ? N.skin_mm + ' mm UHMW' : 'none: the foam face itself at friction 0.2 (a friction-only film)'}, peak stretch ${f(100 * N.skin_strain_along_peak, 1)} % along / ${f(100 * N.skin_strain_across_peak, 1)} % across`]);
+  $('fb-num').innerHTML = `<table class="small mono">${rows.map(([k, v]) => `<tr><td class="dim">${k}</td><td>${v}</td></tr>`).join('')}</table>`;
 }
 
 /** browser recalibrations are kept per variant AND flywheel loop (each loop holds the wheel at its own speed). */
@@ -255,7 +299,7 @@ function apply() {
 // ------------------------------------------------------------------ per step: firing (testbench.py advance) and sampling
 /** FIRE / SPACE: always arms exactly ONE shot (fired as soon as the shooter is ready, also while a slow-motion shot is
  *  still in the air); pressing again before it fires does not stack more. */
-function fireOne() { if (app.queue === 0) app.queue = 1; }
+function fireOne() { if (app.player) { app.player.play(); return; } if (app.queue === 0) app.queue = 1; }
 
 function fireStep(sim) {
   const B = app.shooter;
@@ -356,10 +400,17 @@ const FRAME_MS = 14;           // physics budget per animation frame; beyond it 
 const DRAW_MS_BEHIND = 33;     // Ben 2026-10-29 (0.6x, laggy): while the physics is behind, draw at most ~30 fps so it gets the time
 
 function frame(now) {
+  if (app.videoMode) { requestAnimationFrame(frame); return; }   // ?video: js/video.js steps and draws
   const sim = app.sim, B = app.shooter, ts = sim.timestep;
   const dt = Math.min((now - last) / 1000, 0.05); last = now; frames++;
   apply();
-  if (!app.s.paused) {
+  if (app.player) {                                   // a playback variant: advance the recording, no physics
+    app.player.update(dt);
+    if (app.player.rec && now - uiT > 50) { const P = app.player, ts = P.rec.meta.times;
+      $('fb-scrub').value = String(Math.round(1000 * (P.t - ts[0]) / Math.max(1e-9, P.rec.T - ts[0])));
+      $('fb-time').textContent = `t ${(1000 * P.t).toFixed(2)} ms of ${(1000 * P.rec.T).toFixed(1)} ms   frame ${P.frame + 1}/${P.rec.n}   wheel ${P.rec.meta.fly_rpm[P.frame]?.toFixed(0)} rpm`; }
+  }
+  if (!app.s.paused && !app.player) {
     B.poseMocaps();
     budget += dt / app.s.slow;
     const want = Math.floor(budget / ts);
@@ -503,6 +554,7 @@ function syncUi() {
 function liveUi() {
   const B = app.shooter, s = app.s;
   if (!B) return;
+  flowerLive();
   const [arm, rpm, ok] = app.cmd;
   const sol = $('solved');
   if (s.mode === 'target' && app.map) sol.textContent = `solved: wheel ${fmt(rpm, 0)} rpm, hood ${sgn(arm, 2)} deg${ok ? '' : '   OUT OF RANGE'}`;
@@ -656,11 +708,18 @@ function wireUi() {
   $('fire').onclick = fireOne;
   $('burst').onclick = () => { if (app.manifest?.controller.robot_burst) startRobotBurst(); else app.queue += s.burst; };
   $('mixed').onclick = startMixed;
+  $('fl-on').onclick = () => { app.s.flower = !app.s.flower; if (app.s.flower) setView(VIEWS.findIndex((v) => v[0] === 'FLOWER')); flowerApply(); };
+  $('fl-deploy').onclick = () => { app.s.deploy = true; flowerApply(); };
+  $('fl-stow').onclick = () => { app.s.deploy = false; flowerApply(); };
+  $('fl-lobP').onclick = () => flowerLob('pollen');
+  $('fl-lobN').onclick = () => flowerLob('nectar');
+  for (const [k, bt] of [['fl-lobP', 'pollen'], ['fl-lobN', 'nectar']])
+    $(k).title = `Lob a ${bt.toUpperCase()} into the FLOWER: ${LOB.rpm} rpm, hood servo ${LOB.servo[bt]} deg (DIRECT), a low arc onto the back of the funnel`;
   $('auto').onclick = () => { s.auto = !s.auto; syncUi(); };
   $('stop').onclick = () => { app.queue = 0; s.auto = false; app.mixed = null; app.rburst = null; syncUi(); };
   $('pause').onclick = () => { s.paused = !s.paused; syncUi(); };
   $('resetStats').onclick = () => { app.shots = []; app.shotDirty = app.logDirty = true; };
-  $('resetSim').onclick = () => { app.shooter.reset(); app.view.clearTrails(); app.tracker = null; app.queue = 0; app.mixed = null; app.rburst = null; app.recov = null; app.strip.clear(); app.lastFeed = null; };
+  $('resetSim').onclick = () => { app.shooter.reset(); flowerApply(); app.view.clearTrails(); app.tracker = null; app.queue = 0; app.mixed = null; app.rburst = null; app.recov = null; app.strip.clear(); app.lastFeed = null; };
   $('jitter').onchange = () => { s.jitter = $('jitter').checked; };
   $('vary').onchange = () => { s.vary = $('vary').checked; apply(); };
   $('collision').onchange = () => { s.collision = $('collision').checked; app.view.setShowCollision(s.collision); };
@@ -703,6 +762,56 @@ function wireUi() {
     } else return;
     syncUi();
   });
+}
+
+// ------------------------------------------------------------------ the FLOWER funnel (manifest.funnel / flower / robot: tools/v5_funnel.py)
+/** Place the FLOWER (a mocap: parked away unless FLOWER is on), show the team robot (its glb, loaded once), command the swing servo. */
+function flowerApply() {
+  const M = app.manifest, F = M?.flower, B = app.shooter, sim = app.sim;
+  $('flowerSec').hidden = !F;
+  if (app.robotObj) app.robotObj.visible = !!(F && app.s.flower);
+  if (!F) return;
+  const mid = sim.m.body_mocapid[sim.bodyId(F.body)], on = app.s.flower;
+  sim.mocap_pos.set(on ? [0, F.axis_p_mm / 1000, 0] : F.park, 3 * mid); sim.mocap_quat.set(F.quat, 4 * mid);
+  B.keepZone = on ? { x: 0, y: F.axis_p_mm / 1000, r: 0.13, top: 0.75, bottom: 0.065 } : null;   // in / on the FLOWER: kept; at its bottom: parked (despawned)
+  if (on && !app.robotObj && M.robot?.file && !app._robotLoading) {
+    app._robotLoading = true;
+    new GLTFLoader().load(new URL(M.robot.file, app.base).href, (g) => {
+      const o = app.robotObj = g.scene; o.scale.setScalar(M.robot.scale); o.rotation.z = M.robot.rot_z_deg * Math.PI / 180;
+      o.position.set(...M.robot.pos); o.traverse((x) => { if (x.isMesh) { x.castShadow = false; x.receiveShadow = true; } });
+      app.view.scene.add(o); o.visible = !!app.s.flower;
+    }, undefined, (e) => console.warn('robot.glb', e));
+  }
+  const S = B.servos.S.swing; if (S) { S.creep = { zone: 15 * Math.PI / 180, v: 40 * Math.PI / 180, tol: 0.5 * Math.PI / 180 }; B.servos.set('swing', app.s.deploy ? 0 : S.init); }
+  ['fl-on', 'fl-deploy', 'fl-stow'].forEach((k, i) => $(k).classList.toggle('on', i === 0 ? on : i === 1 ? app.s.deploy : !app.s.deploy));
+}
+// THE lob preset (the LOB buttons, and the demo video's FLOWER shot through flowerLob). Re-picked 2026-11-25 (Ben: the lobs must hit the
+// back of the funnel, not need a tiny shot error) with tools/flower_lob_trials.mjs, 30 lobs per ball per setting, jitter + ball variation,
+// paired seeds: 1000 rpm, POLLEN 17 / NECTAR 200 = a low arc whose apex (645 / 651 mm) is at the funnel's back plate (first touch 30/30,
+// 48-51 mm past the FLOWER's axis, 633-644 high); IN 30/30 each ball with the hood 2 deg low, on, 2 deg high; 0 jams. The 11-24 preset
+// 1100 / 25 / 206 dropped straight in, never touching the funnel: 30/30 on, but POLLEN 18 / 7 of 30 and NECTAR 17 / 0 of 30 at -2 / +2 deg.
+const LOB = { rpm: 1000, servo: { pollen: 17, nectar: 200 } };
+function flowerLob(bt) {
+  const B = app.shooter; if (!B?.chain) return;
+  app.s.ball = bt; app.s.mode = 'direct'; app.s.rpm = LOB.rpm;
+  app.s.arm = LOB.servo[bt] - B.chain.theta0[bt];
+  if (!app.s.flower) { app.s.flower = true; app.s.deploy = true; setView(VIEWS.findIndex((v) => v[0] === 'FLOWER')); }
+  apply(); flowerApply(); syncUi(); fireOne();
+}
+function flowerLive() {
+  const M = app.manifest, F = M?.flower, B = app.shooter, sim = app.sim;
+  if (!F || !B?.servos.S.swing) return;
+  const S = B.servos.S.swing, fq = sim.qpos[sim.qadr(M.funnel.slide_joint)];
+  // landed on the FLOWER before the 0 deg stop: back the command off 0.2 deg at a time until the hold torque is under 25 % of stall
+  // (the robot code commands the calibrated landing angle; this finds it), so the servo rests the funnel on the FLOWER, not pushes it
+  if (app.s.deploy && Math.abs(S.w) < 0.02 && Math.abs(S.tau) > 0.25 * S.tq.stall && S.cmd < 0.2 && S.tgt < S.cmd + 0.01) S.tgt = S.cmd + 0.2 * Math.PI / 180;
+  let nP = 0, nN = 0;
+  if (app.s.flower) for (const b of B.balls) {
+    const x = sim.xpos[3 * b.body], y = sim.xpos[3 * b.body + 1] - F.axis_p_mm / 1000, z = sim.xpos[3 * b.body + 2];
+    if (Math.hypot(x, y) < F.tube_r && z < F.top && z > 0) { if (b.type === 'nectar') nN++; else nP++; }
+  }
+  $('fl-live').textContent = `swing ${fmt(S.cmd * 180 / Math.PI, 1)} deg, slides ${fmt(fq * 1000, 0)} mm, servo ${sgn(S.tau, 2)} N m` +
+    (app.s.flower ? `   |   in the FLOWER: ${nP} POLLEN, ${nN} NECTAR` : '');
 }
 
 function fail(e) { $('loadmsg').textContent = 'ERROR: ' + (e?.message || e); $('loading').classList.remove('hide'); console.error(e); }

@@ -1,17 +1,4 @@
-# Lightsaders BIOBUZZ turret testbench
-
-FTC team 12928 Lightsaders, 2026-27 season. Three turrets in one simulator, picked from the menu (group "Compare"):
-1. **Team turret**: the POLLEN turret on our robot today, decoded from the team's CAD, running the robot's own speed loop.
-2. **v5 active**: our design for both balls (POLLEN and NECTAR), one motor and one servo.
-3. **Passive sprung**: a benchmark only; v4's one hood held by an abstract spring, pushed open by a NECTAR.
-
-- **[Turret comparison](compare/)**: the fair comparison of the three, every number and how it was measured.
-- **[v5 build pack](build/)**: parts list, plates to cut, prints (sliced), assembly steps and the STEP.
-
-All numbers come from this simulator, an ideal environment: no measurement error and no hardware precision limits, so real life will likely
-be slightly lower.
-
-## Turret v5 in detail
+# Lightsaders BIOBUZZ turret v5
 
 Our FTC team's turret shooter for the 2026-27 BIOBUZZ season, for both balls, simulated: the parts that touch a ball, the
 mechanisms that move the hood pieces and the frame that holds them (drawn; the robot's goBILDA 3208 gear ring is shown underneath).
