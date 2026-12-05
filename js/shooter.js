@@ -420,6 +420,11 @@ export class Shooter {
     this.feeder = C.feeder ? new Feeder({ ...C.feeder, battery_v: C.motor?.battery_v ?? 12 }, this.motor) : null;
     this.servos = new Servos(C.servos);
     this.lift = C.lift ? new LiftServo(C.lift) : C.v10 ? new V10Lift(C.v10, this) : null;
+    // turret v5, 2026-12-05: the squishy on its own continuous servo (export_topspin SQ_DRIVE 1), always on at its command u0
+    this.sqServo = C.squish_servo ? new LiftServo(C.squish_servo) : null;
+    // hold (default): the robot feeds on command: the servo brakes (u 0, the ball held in the nip) until a ball is fed, runs at u0 while any
+    // shot is live, and brakes again when the last one has left; hold false: always on (as the old belt)
+    if (this.sqServo) this.sqServo.u = C.squish_servo.hold === false ? (C.squish_servo.u0 ?? 1) : 0;
     this.mech = C.hood_mech ? new HoodMech(C.hood_mech) : null;   // the hood on its real mechanism (turret v3), else a servo-set slide
     this.passive = C.passive_hood || null;   // turret v4p: the slide is free, sprung onto the POLLEN seat; nothing commands it
     this.chain = C.v5_chain ? new V5Chain(C.v5_chain) : null;   // turret v5: one servo, the followers on lost motion
@@ -430,7 +435,7 @@ export class Shooter {
     this.trackers = new Set();
     this.onShot = null;                  // callback(result) when a tracker finishes
     this.tracker = { postStep: () => this._track() };
-    this.hooks = [this.hub, this.motor, this.feeder, this.lift, this.servos, this.chain, this.spring, this.mech, this.air, this.push, this.tracker].filter(Boolean);
+    this.hooks = [this.hub, this.motor, this.feeder, this.lift, this.sqServo, this.servos, this.chain, this.spring, this.mech, this.air, this.push, this.tracker].filter(Boolean);
     for (const h of this.hooks) sim.addHook(h);
     this._init();
   }
@@ -494,6 +499,7 @@ export class Shooter {
       sim.forward();
     }
     this.trackers.clear();
+    if (this.sqServo) this.sqServo.u = M.controller.squish_servo.hold === false ? (M.controller.squish_servo.u0 ?? 1) : 0;
   }
 
   /** Back to t = 0 (mj_resetData) with the controllers re-initialised; every ball back to its nominal properties. */
@@ -963,6 +969,7 @@ export class Shooter {
       tr.update();
       if (tr.done) { this.trackers.delete(tr); if (this.onShot) this.onShot(tr.result); }
     }
+    if (this.sqServo && !this.trackers.size && this.M.controller.squish_servo.hold !== false) this.sqServo.u = 0;   // the last shot left: hold
   }
 
   /** Blocking shot (bench.py fire): inject now and step until its exit. */
@@ -1005,7 +1012,9 @@ export class BorePush {
       e.prev = null;
       let hit = false;
       sim.forEachContact((i, g1, g2) => { if ((g1 === b.geom && e.G.has(g2)) || (g2 === b.geom && e.G.has(g1))) hit = true; });
-      if (hit || sim.time - e.t0 > P.max_s) continue;   // the turret's own mechanism has it: the push ends
+      // P.until_z_ball (2026-12-05 test): the feeder keeps pushing until the ball's centre is up at its seated height in the squishy's nip
+      const uz = P.until_z_ball ? P.until_z_ball[b.type] : undefined;
+      if (uz !== undefined ? (sim.xpos[3 * b.body + 2] >= uz || sim.time - e.t0 > P.max_s) : (hit || sim.time - e.t0 > P.max_s)) continue;   // the turret's own mechanism has it: the push ends
       const m = sim.m.body_mass[b.body], q = sim.qvel, a = b.vadr;
       let F = [m * (e.v[0] - q[a]) / P.tau, m * (e.v[1] - q[a + 1]) / P.tau, m * (e.v[2] - q[a + 2]) / P.tau + m * 9.81];
       const n = Math.hypot(F[0], F[1], F[2]);
@@ -1022,6 +1031,7 @@ export class ShotTracker {
     this.B = B; this.bt = bt; this.target = target;
     this.ball = B.freeBall(bt);
     this.deep = B.inject(this.ball);
+    if (B.sqServo) B.sqServo.u = B.M.controller.squish_servo.u0 ?? 1;   // the squishy's servo feeds this ball (turret v5, 2026-12-05)
     if (B.hub.fed) B.hub.fed(B.sim.time);              // the robot knows when it feeds: its flywheel loop goes to its fast gains
     this.draw = B.ballSpread ? B.lastBallDraw : null;     // this ball's variation draw (fractions), if varied
     const s = B.sim;

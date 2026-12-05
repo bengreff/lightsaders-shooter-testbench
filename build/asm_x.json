@@ -12,17 +12,17 @@
  "plate_p": {
   "group": "acetal",
   "col": "#2a2a2c",
-  "note": "side plate, servo side (+u)"
+  "note": "side plate, servo side (+u): hood servo window; the FLOWER funnel's holes and window (for later)"
  },
  "plate_m": {
   "group": "acetal",
   "col": "#2a2a2c",
-  "note": "side plate, motor side (-u)"
+  "note": "side plate, motor side (-u): squishy servo window + 4 tapped holes; the funnel's rod-pin hole (for later)"
  },
  "plate_ear_screws": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "4 x M4 x 18 button heads into captured nuts"
+  "note": "2 x M4 x 20 button heads into the ears' nuts, 4 x M4 x 30 into the buttresses' nuts"
  },
  "motor": {
   "group": "bought",
@@ -42,7 +42,7 @@
  "servo_standoffs": {
   "group": "bought",
   "col": "#cfd2d8",
-  "note": "4 x 10 mm M4 standoffs + screws"
+  "note": "4 x 12 mm M4 standoffs + 8 mm washers, M4 x 10 / M4 x 12 screws"
  },
  "servo_hub": {
   "group": "bought",
@@ -57,7 +57,7 @@
  "fly_shaft": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "12 mm REX shaft, 222.5 mm"
+  "note": "12 mm REX shaft, cut to 204.5 mm"
  },
  "fly_bearings_plates": {
   "group": "bought",
@@ -82,7 +82,7 @@
  "steel_discs": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "4 steel flywheel discs + 16 screws"
+  "note": "2 steel flywheel discs (one a side) + 16 thread-forming M4 x 14"
  },
  "htd_pulleys": {
   "group": "bought",
@@ -97,22 +97,7 @@
  "sq_shaft": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "8 mm REX shaft, 1611 bearings, collars"
- },
- "sq_driven": {
-  "group": "print",
-  "col": "#4fa8bd",
-  "note": "printed HTD 3M 95T"
- },
- "sq_driver": {
-  "group": "bought",
-  "col": "#cfd2d8",
-  "note": "HTD 3M 25T on the flywheel shaft"
- },
- "sq_belt": {
-  "group": "bought",
-  "col": "#19191a",
-  "note": "HTD 3M 444 mm belt"
+  "note": "8 mm REX shaft cut to 188.4 mm, 1611 bearings, 4 collars"
  },
  "top_half": {
   "group": "print",
@@ -173,6 +158,26 @@
   "group": "bought",
   "col": "#cfd2d8",
   "note": "3 x 12 mm M4 standoffs"
+ },
+ "sq_servo": {
+  "group": "bought",
+  "col": "#1e1e20",
+  "note": "squishy servo: goBILDA 2000-0025-0004 Super Speed (continuous), 4 x M4 x 10 into the -u plate"
+ },
+ "sq_servo_hub": {
+  "group": "bought",
+  "col": "#cfd2d8",
+  "note": "1906 servo hub + M3 x 6 centre screw"
+ },
+ "sq_gear": {
+  "group": "bought",
+  "col": "#cfd2d8",
+  "note": "2302 aluminium 48T MOD 0.8 + 4 x M4 x 6 button heads"
+ },
+ "sq_pinion": {
+  "group": "bought",
+  "col": "#a9adb4",
+  "note": "2303 steel 30T MOD 0.8 on the squishy's 8 mm REX shaft"
  },
  "hogback": {
   "group": "bought",

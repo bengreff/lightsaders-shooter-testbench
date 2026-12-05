@@ -567,6 +567,8 @@ function liveUi() {
   $('k-hsv').style.display = hm ? '' : 'none';
   $('l-gap').previousElementSibling.textContent = hm ? 'hood travel' : B.passive ? 'hood (sprung)' : 'gap cam';
   if (hm) $('l-hsv').textContent = `${sgn(hm.tau, 2)} N m (${fmt(100 * Math.abs(hm.tau) / hm.H.servo.stall, 0)} % stall), gears ${fmt(hm.meshTorque, 2)}, link ${sgn(hm.f_link, 0)} N`;
+  $('k-sq').style.display = B.sqServo ? '' : 'none';
+  if (B.sqServo) { const Q = B.sqServo; $('l-sq').textContent = `${fmt(Math.abs(app.sim.qvel[Q.v]) * 60 / (2 * Math.PI), 0).padStart(4)} rpm, servo ${fmt(Math.abs(Q.current), 2)} A, ${Q.u > 0 ? 'FEEDING' : 'HOLDING'}`; }
   $('l-motor').textContent = B.motor ? `${fmt(B.current, 2)} A, battery ${fmt(B.v_batt, 2)} V${B.M.controller.v10 ? `, lift ${fmt(B.lift.current, 2)} A` : ''}` : '-';
   const st = s.paused ? 'PAUSED' : app.tracker ? 'FIRING' : B.settled() ? 'READY' : 'SETTLING';
   const badge = $('l-state'); badge.textContent = st; badge.className = 'badge ' + st.toLowerCase();
@@ -769,6 +771,7 @@ function wireUi() {
 function flowerApply() {
   const M = app.manifest, F = M?.flower, B = app.shooter, sim = app.sim;
   $('flowerSec').hidden = !F;
+  document.querySelectorAll('#views button').forEach((b) => { if (b.textContent === 'FLOWER') b.style.display = F ? '' : 'none'; });   // no funnel: no FLOWER view
   if (app.robotObj) app.robotObj.visible = !!(F && app.s.flower);
   if (!F) return;
   const mid = sim.m.body_mocapid[sim.bodyId(F.body)], on = app.s.flower;

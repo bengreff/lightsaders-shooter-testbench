@@ -37,7 +37,7 @@
   "PRAD": 1.1,
   "PUL_M": 24,
   "PUL_F": 24,
-  "NDISC": 4,
+  "NDISC": 2,
   "START_DX": -1.0,
   "START_DZ": 2.0,
   "ONEHOOD": 1,
@@ -65,23 +65,25 @@
   "V5_SPEED": 180.0,
   "V5_SV_STALL": 0.918,
   "V5_SV_PROF": 1,
+  "SQ_DRIVE": 1,
+  "SQ_UP": 1.6,
   "FLY_LAW": 2,
   "V5_MECH": 1,
   "V5_FRAME": 1,
   "V5_LFROM": 38.0,
-  "V5_FUNNEL": 1
+  "V5_FUNNEL": 2
  },
  "mujoco_version": "3.13.0",
  "scene": "scene.xml",
  "files": {},
  "timestep": 0.0001,
  "counts": {
-  "nq": 107,
-  "nv": 97,
+  "nq": 102,
+  "nv": 92,
   "nu": 27,
-  "nbody": 50,
-  "ngeom": 1171,
-  "nmesh": 965
+  "nbody": 44,
+  "ngeom": 832,
+  "nmesh": 758
  },
  "balls": [
   {
@@ -1341,7 +1343,7 @@
     "law": "pro",
     "why": "ours: every 10 ms from whole encoder ticks + the battery voltage: a model-based alpha-beta-gamma observer (speed + the load the model does not know), volts = back-EMF + friction + the estimated load + Kp x error, full duty below boost; ready = within tol for hold_s. Its motor model is deliberately off (model_err) so the sim does not flatter it",
     "model": {
-     "J": 0.0008479203391541776,
+     "J": 0.0004847003391541774,
      "Kt": 0.0148695652173913,
      "Ke": 0.021201599747970104,
      "R": 1.3695652173913044,
@@ -1525,26 +1527,26 @@
      },
      "why": "servo torque = stall x (clip((e - Td w) / e_sat, -1, 1) - w / w0) at its output (e, w servo side, dead zone db), x ratio at the hood; the hood parts' weight m g r cos(psi0 - phi) dphi/dtheta and inertia I dphi/dtheta^2 picked up by their lost motion; the servo's rotor J x ratio^2 (guessed). Vendor: 0.918 N m stall, 0.09 s/60 deg at 6 V (retailer listings); loop gains guessed"
     }
-   },
-   "swing": {
-    "actuator": "swing_servo",
-    "joint": "swing",
-    "speed": 6.984,
-    "rigid": false,
-    "deadband": 0.0,
-    "init": 2.841221489321569,
-    "torque_model": {
-     "ratio": 1.6666666666666667,
-     "stall": 2.45,
-     "w0": 11.64,
-     "e_sat": 0.05235987755982989,
-     "db": 0.005235987755982988,
-     "Td": 0.005
-    },
-    "why": "Axon MINI MK2 (goBILDA, low profile): 2.45 N m stall, 11.64 rad/s free (catalogue, 6 V) through 24T:40T; DC motor behind a P+D loop, torque into MuJoCo"
    }
   },
   "inject": "squish",
+  "squish_servo": {
+   "R": 2.4,
+   "Kt": 0.20043478260869568,
+   "Ke": 0.22918311805232927,
+   "T_fric": 0.04008695652173914,
+   "V": 6.0,
+   "up": 1.6,
+   "joint": "squish",
+   "actuator": "squish_servo",
+   "u0": 1.0,
+   "sku": "2000-0025-0004",
+   "stall_nm": 0.461,
+   "free_rpm": 230.00000000000003,
+   "squishy_free_rpm": 368.00000000000006,
+   "rotor_J_out": 0.00034,
+   "why": "the squishy on its own servo (Ben 2026-12-05): 2000-0025-0004 continuous, 6 V (0.461 N m stall, 230 rpm no load, vendor), x1.6 to the squishy; straight torque-speed line, brakes at u 0; rotor 0.00034 kg m2 at its output (guessed)"
+  },
   "squish": {
    "hub_joint": "squish",
    "seg_joints": [
@@ -2099,18 +2101,280 @@
      ],
      "htd": "24T:24T, 274.9 mm pitch loop drawn (stock 275)"
     },
-    "squishy_belt": {
-     "kind": "HTD 3M, 9 wide",
-     "driver": 25,
-     "driven": 95,
-     "loop": 444.0,
-     "needed_mm": 443.91,
-     "ratio": 3.8,
-     "lowest_z": -148.09,
-     "above_gear_top_mm": 1.76
+    "squishy_belt": null,
+    "squishy_drive": {
+     "servo": "goBILDA 2000-0025-0004 Super Speed (continuous)",
+     "gears": "48T (2302-0014-0048 on a 1906 hub) : 30T (2303-4008-0030 on the REX)",
+     "up": 1.6,
+     "side": "-u: ears inside the plate, body out through a window, gears inside",
+     "spline_yz": [
+      -47.25,
+      -100.7
+     ],
+     "squishy_yz": [
+      -78.45,
+      -100.7
+     ],
+     "centres_mm": 31.200000000000003,
+     "ears_u": -76.575,
+     "hub_face_u": -60.35,
+     "gear_u": [
+      -60.35,
+      -54.35
+     ],
+     "pinion_u": [
+      -54.35,
+      -68.35
+     ],
+     "gear_ratio": 1.6,
+     "vendor_drawn": true,
+     "screws": {
+      "ears": [
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -72.825
+        ],
+        [
+         1.0,
+         0.0,
+         0.0,
+         -61.75
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0,
+         -105.7
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -72.825
+        ],
+        [
+         1.0,
+         0.0,
+         0.0,
+         -61.75
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0,
+         -95.7
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -72.825
+        ],
+        [
+         1.0,
+         0.0,
+         0.0,
+         -12.75
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0,
+         -105.7
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -72.825
+        ],
+        [
+         1.0,
+         0.0,
+         0.0,
+         -12.75
+        ],
+        [
+         0.0,
+         -1.0,
+         0.0,
+         -95.7
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ]
+      ],
+      "gear": [
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -57.35
+        ],
+        [
+         0.9990482215818528,
+         -0.043619387365449985,
+         0.0,
+         -40.36490823791239
+        ],
+        [
+         -0.043619387365449985,
+         -0.9990482215818528,
+         0.0,
+         -109.67282627869464
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -57.35
+        ],
+        [
+         0.9990482215818528,
+         -0.043619387365449985,
+         0.0,
+         -54.13509176208761
+        ],
+        [
+         -0.043619387365449985,
+         -0.9990482215818528,
+         0.0,
+         -91.72717372130533
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -57.35
+        ],
+        [
+         0.9990482215818528,
+         -0.043619387365449985,
+         0.0,
+         -56.222826278694654
+        ],
+        [
+         -0.043619387365449985,
+         -0.9990482215818528,
+         0.0,
+         -107.5850917620876
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       [
+        [
+         0.0,
+         0.0,
+         -1.0,
+         -57.35
+        ],
+        [
+         0.9990482215818528,
+         -0.043619387365449985,
+         0.0,
+         -38.277173721305346
+        ],
+        [
+         -0.043619387365449985,
+         -0.9990482215818528,
+         0.0,
+         -93.81490823791239
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         1.0
+        ]
+       ]
+      ],
+      "hub": [
+       [
+        0.0,
+        0.0,
+        -1.0,
+        -58.35
+       ],
+       [
+        0.9990482215818528,
+        -0.043619387365449985,
+        0.0,
+        -47.25
+       ],
+       [
+        -0.043619387365449985,
+        -0.9990482215818528,
+        0.0,
+        -100.7
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ]
+     },
+     "mesh_phase_deg": {
+      "gear": -2.5,
+      "pinion": -0.0
+     }
     },
     "axle": {
-     "shaft_mm": 231.2,
+     "shaft_mm": 204.5,
      "spacers_mm": [
       5.0,
       8.0,
@@ -2119,12 +2383,12 @@
       27.67
      ],
      "ends_u": [
-      -115.0,
-      116.2
+      -109.0,
+      95.52
      ]
     },
     "squishy": {
-     "shaft_mm": 206.2,
+     "shaft_mm": 188.4,
      "fixed": true
     },
     "ears": {
@@ -2174,7 +2438,7 @@
      "m_fly_spacers": "steel",
      "m_fly_collars": "alu",
      "m_fly_hub": "vendor:1310-0016-4012",
-     "m_steel_discs": "vendor:3628-0032-0082:4",
+     "m_steel_discs": "vendor:3628-0032-0082:2",
      "m_fly_screws": "steel:16",
      "m_htd_pulley_fly": "vendor:3411-0014-0024",
      "m_htd_pulley_motor": "vendor:3417-4008-0024",
@@ -2183,9 +2447,13 @@
      "m_sq_shaft": "steel",
      "m_sq_bearings": "vendor:1611-0514-4008:2",
      "m_sq_collars": "alu:4",
-     "m_sq_driver": "alu",
-     "m_sq_driven": "print",
-     "m_sq_belt": "belt:htd3m_444",
+     "m_sq_servo": "vendor:2000-0025-0004",
+     "m_sq_servo_hub": "vendor:1906-0025-0032",
+     "m_sq_gear": "vendor:2302-0014-0048",
+     "m_sq_pinion": "vendor:2303-4008-0030",
+     "m_sq_gear_screws": "steel",
+     "m_sq_hub_screw": "steel",
+     "m_sq_servo_screws": "steel",
      "m_plate_p": "acetal",
      "m_plate_m": "acetal",
      "m_plate_ear_screws": "steel:4"
@@ -2212,7 +2480,7 @@
        ]
       ],
       "t": [
-       66.15,
+       63.575,
        -33.78945716688095,
        -41.406793939733106
       ]
@@ -2301,32 +2569,6 @@
       "R": [
        [
         0.0,
-        1.0,
-        0.0
-       ],
-       [
-        -1.0,
-        0.0,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        1.0
-       ]
-      ],
-      "t": [
-       24.0,
-       0.0,
-       0.0
-      ]
-     },
-     {
-      "sku": "3628-0032-0082",
-      "part": "steel_discs",
-      "R": [
-       [
-        0.0,
         -1.0,
         0.0
        ],
@@ -2343,32 +2585,6 @@
       ],
       "t": [
        -18.0,
-       0.0,
-       0.0
-      ]
-     },
-     {
-      "sku": "3628-0032-0082",
-      "part": "steel_discs",
-      "R": [
-       [
-        0.0,
-        -1.0,
-        0.0
-       ],
-       [
-        1.0,
-        0.0,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        1.0
-       ]
-      ],
-      "t": [
-       -24.0,
        0.0,
        0.0
       ]
@@ -2450,6 +2666,110 @@
        -3.06,
        4.12
       ]
+     },
+     {
+      "sku": "2000-0025-0004",
+      "part": "sq_servo",
+      "R": [
+       [
+        0.0,
+        -0.0,
+        1.0
+       ],
+       [
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        -0.0,
+        1.0,
+        0.0
+       ]
+      ],
+      "t": [
+       -76.575,
+       -37.25,
+       -100.7
+      ]
+     },
+     {
+      "sku": "1906-0025-0032",
+      "part": "sq_servo_hub",
+      "R": [
+       [
+        0.0,
+        1.0,
+        0.0
+       ],
+       [
+        0.6087614290086302,
+        0.0,
+        -0.7933533402913047
+       ],
+       [
+        -0.7933533402913047,
+        0.0,
+        -0.6087614290086302
+       ]
+      ],
+      "t": [
+       -62.95,
+       -47.25,
+       -100.7
+      ]
+     },
+     {
+      "sku": "2302-0014-0048",
+      "part": "sq_gear",
+      "R": [
+       [
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.6087614290086302,
+        0.7933533402913047
+       ],
+       [
+        0.0,
+        -0.7933533402913047,
+        0.6087614290086302
+       ]
+      ],
+      "t": [
+       -58.85,
+       -47.25,
+       -100.7
+      ]
+     },
+     {
+      "sku": "2303-4008-0030",
+      "part": "sq_pinion",
+      "R": [
+       [
+        0.0,
+        0.0,
+        1.0
+       ],
+       [
+        1.0,
+        9.921048172113442e-16,
+        0.0
+       ],
+       [
+        -9.921048172113442e-16,
+        1.0,
+        0.0
+       ]
+      ],
+      "t": [
+       -81.76,
+       -81.60000000000002,
+       -116.44999999999999
+      ]
      }
     ]
    }
@@ -2514,9 +2834,9 @@
  },
  "variant": {
   "id": "onehood_v5m",
-  "label": "Turret v5 (one servo, contact parts)",
-  "group": "Design",
-  "describe": "Turret v5 with its hood mechanisms (2026-11-16): one motor (flywheel + the squishy geared off it) and ONE servo through a sector gear. Every hood part turns about the flywheel axle on bearings. POLLEN hood (yellow): a latched lower half and a geared top half joined by one pin per side; NECTAR hood (blue): static side teeth on a solid support and a central tooth the same pin pushes. Changing the ball swings the POLLEN hood up over the wheel (0.48-0.64 s with the goBILDA 25-3 Speed servo at 6 V, modelled; it slows where the lower half lands). The flywheel runs the team's speed loop (fitted to the robot's logs). MIXED fires POLLEN, NECTAR, ... in real time."
+  "label": "v5 final",
+  "group": "Compare",
+  "describe": "Turret v5 FINAL (2026-12-05): the flywheel (1 Hogback + 2 steel discs) on its own motor; the squishy feed on its OWN servo (goBILDA Super Speed, continuous, 6 V, geared up 1.6x: 368 rpm no load): it holds each ball in the nip and feeds it only on command, slow and precise (Ben: a belt to the flywheel jams). ONE hood servo through a sector gear switches POLLEN / NECTAR and sets the exit; every hood part turns about the flywheel axle. No FLOWER funnel (its side plates are kept, so it bolts on later). MIXED fires POLLEN, NECTAR, ... in real time."
  },
  "parts": [
   {
@@ -2527,7 +2847,7 @@
   {
    "name": "squishy",
    "body": "squish",
-   "note": "team cast 3.5 in squishy, geared 1:3.8 off the flywheel"
+   "note": "team cast 3.5 in squishy, on its own Super Speed servo 1.6x up"
   },
   {
    "name": "ring + NECTAR side teeth",
@@ -2551,442 +2871,33 @@
   }
  ],
  "calibration": "calibration.json",
- "funnel": {
-  "swing_joint": "swing",
-  "slide_joint": "fun",
-  "rod_joint": "rod",
-  "psi_stow": 162.79,
-  "stroke_mm": 212.48883970157937,
-  "Lst": 127.402,
-  "masses": {
-   "swing": 0.14039840081989033,
-   "fun": 0.30684826800950527,
-   "railmid": 0.1099852390809804,
-   "rod": 0.013018564891061082
+ "drawn": {
+  "source": "team CAD (out/turret_cad/v5/team_cad_final/build: items.json + meshes, the 'team_cad_final' STEP package)",
+  "tool": "tools/v5_teamcad_visuals.py",
+  "parts": 191,
+  "geoms": 60,
+  "per_body": {
+   "frame": 73,
+   "ext": 21,
+   "hood": 17,
+   "ncen": 13,
+   "fly": 54,
+   "v5pin": 7,
+   "v5latch": 1,
+   "squish": 5
   },
-  "build": {
-   "servo": "Axon MINI MK2 (goBILDA 2004-0025-0001, its STEP) through a window in the extended +u side plate: case bottom |u| 72.775 (v5's parts inside reach 70.6), ears on 4 x M4 x 10 aluminium spacers, M4 tapped in the plate",
-   "pinion": "printed 24T MOD 2 PETG pinion (7 mm face) with an 8 mm REX bore on a goBILDA 1922-0025-0036 servo shaft cut to 10.5 mm, clamped by its M3 screw + a fender washer in the pinion's counterbore; the hub's 40T MOD 2 gear is one solid web (r 16 .. teeth) on the +u hub, 64.0 mm centres",
-   "hubs": "PETG hubs on F6801s: +u 111.7-116.7 (flange outboard, 60T m0.8 gear on the hub), -u 109.5-114.5 (flange inboard, lip outboard); 1 / 1.5 mm inner-race spacers on the squishy driver / the 1301 hub; axle extended to -115.0 .. 116.2; squishy belt plane moved 1.5 mm inboard",
-   "stops": "the +u hub's arm (under the fixed member) against 2 posts on the +u plate (ISO 7379 6x30 + 12 OD sleeves, M5 tapped): its n- face on the deploy post at 0 deg, its n+ face on the stow post at 162.79 deg",
-   "rails": "Misumi SAR320 x 2: fixed member -> hub arm (2 x M3 countersunk, heat-set inserts), moving member -> the funnel's caps (M3 countersunk from inside the slide, heat-set inserts)",
-   "pins": "ISO 7379 d6 shoulder screws: P (6x25, M5 tapped in the -u plate, spacers either side of the rod), C (6x8, M5 heat-set in the tab)",
-   "funnel": "THREE PETG prints: the funnel (4.5 mm band, 8.0 mm rims on every free edge, ear stubs lofted from the side edges under the slides to a flat joint face at |u| 127 with a 1.5 mm locating spigot) and two rail mounts (a cap on the moving member's outer web + a foot with the spigot's recess; the -u one also the rod tab); each ear joint: 2 x M4 x 12 socket heads (15 mm apart, counterbored flush) into M4 heat-set inserts in the ear"
+  "faces": 145886,
+  "skipped": [
+   "squishy wheel",
+   "ref 3208-0004-0001 Turret Gear Ring (simplified)",
+   "ref Team Turret Plate (simplified)",
+   "ref Turret Drive Pinion and ServoBlock (simplified)"
+  ],
+  "body_overrides": {
+   "htd_pulley_motor": "body 'motor' is an abstract rotor at y -80 z -60 (assembly mm); the pulley sits 27 mm off that axis and would orbit: drawn static, as the old scene drew it",
+   "Squishy Pulley HTD 3M 95T": "coaxial with the squishy (body squish, x axis); it is fixed to the squishy shaft",
+   "squishy pinion 30T": "drawn static with the 48T it meshes (the scene has no body for the servo's output)"
   },
-  "prints": {
-   "funnel": {
-    "bed": "the top rim's planar edge face (the band stands on its top edge, the ear stubs' joint faces vertical)",
-    "size_mm": [
-     257.0,
-     131.7,
-     118.1
-    ],
-    "below_bed_mm": 0.0,
-    "volume_cm3": 129.0,
-    "watertight": true
-   },
-   "mount_p": {
-    "bed": "the cap's outer face (|u| 139) down",
-    "size_mm": [
-     106.0,
-     34.5,
-     12.0
-    ],
-    "volume_cm3": 14.4,
-    "watertight": true
-   },
-   "mount_m": {
-    "bed": "the cap's outer face (|u| 139) down",
-    "size_mm": [
-     191.0,
-     46.1,
-     34.5
-    ],
-    "volume_cm3": 37.5,
-    "watertight": true
-   }
-  },
-  "parts": [
-   {
-    "mesh": "v_funnel",
-    "name": "FLOWER funnel (band + rims + ear stubs)",
-    "kind": "print",
-    "material": "PETG",
-    "qty": 1,
-    "body": "fun",
-    "note": "M4 heat-set inserts x 4 in the ear stubs' joint faces",
-    "print": {
-     "bed_orientation": "the top rim's planar edge face (the band stands on its top edge, the ear stubs' joint faces vertical)",
-     "size_mm": [
-      257.0,
-      131.7,
-      118.1
-     ]
-    }
-   },
-   {
-    "mesh": "v_mount_p",
-    "name": "rail mount +u (cap + ear socket)",
-    "kind": "print",
-    "material": "PETG",
-    "qty": 1,
-    "body": "fun",
-    "note": "M3 heat-set inserts x 2 (member screws), 2 x M4 counterbores",
-    "print": {
-     "bed_orientation": "the cap's outer face (|u| 139) down",
-     "size_mm": [
-      106.0,
-      34.5,
-      12.0
-     ]
-    }
-   },
-   {
-    "mesh": "v_mount_m",
-    "name": "rail mount -u (cap + ear socket + rod tab)",
-    "kind": "print",
-    "material": "PETG",
-    "qty": 1,
-    "body": "fun",
-    "note": "M3 heat-set inserts x 3 (member screws), M5 heat-set in the tab",
-    "print": {
-     "bed_orientation": "the cap's outer face (|u| 139) down",
-     "size_mm": [
-      191.0,
-      46.1,
-      34.5
-     ]
-    }
-   },
-   {
-    "mesh": "v_m4_ears",
-    "name": "ear-to-mount screws",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 4,
-    "body": "fun",
-    "note": "M4 x 12 socket head + M4 heat-set insert (5.7 long) each",
-    "sku": "ISO 4762 M4x12"
-   },
-   {
-    "mesh": "v_m3_caps",
-    "name": "mount-to-member screws",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 5,
-    "body": "fun",
-    "note": "M3 countersunk from inside the slide into heat-set inserts",
-    "sku": "ISO 10642 M3x6"
-   },
-   {
-    "mesh": "v_tabpin",
-    "name": "tab pin (rod's far eye)",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 1,
-    "body": "fun",
-    "note": "M5 into a heat-set insert in the tab",
-    "sku": "ISO 7379 6x8"
-   },
-   {
-    "mesh": "v_tabwasher",
-    "name": "rod eye washer",
-    "kind": "hardware",
-    "material": "nylon",
-    "qty": 1,
-    "body": "fun",
-    "note": "M6 x 1 mm",
-    "sku": "M6 nylon washer"
-   },
-   {
-    "mesh": "v_sar0p",
-    "name": "Misumi SAR320 slide +u (fixed member)",
-    "kind": "vendor",
-    "material": "aluminium",
-    "qty": 1,
-    "body": "swing",
-    "note": "one SAR320 per side: fixed member on the hub arm",
-    "sku": "Misumi SAR320"
-   },
-   {
-    "mesh": "v_sar0m",
-    "name": "Misumi SAR320 slide -u (fixed member)",
-    "kind": "vendor",
-    "material": "aluminium",
-    "qty": 1,
-    "body": "swing",
-    "note": "one SAR320 per side",
-    "sku": "Misumi SAR320"
-   },
-   {
-    "mesh": "v_sar1p",
-    "name": "SAR320 +u middle member",
-    "kind": "vendor",
-    "material": "aluminium",
-    "qty": 0,
-    "body": "railmid",
-    "note": "part of the SAR320 above",
-    "sku": "Misumi SAR320"
-   },
-   {
-    "mesh": "v_sar1m",
-    "name": "SAR320 -u middle member",
-    "kind": "vendor",
-    "material": "aluminium",
-    "qty": 0,
-    "body": "railmid",
-    "note": "part of the SAR320 above",
-    "sku": "Misumi SAR320"
-   },
-   {
-    "mesh": "v_sar2p",
-    "name": "SAR320 +u moving member",
-    "kind": "vendor",
-    "material": "aluminium",
-    "qty": 0,
-    "body": "fun",
-    "note": "part of the SAR320 above",
-    "sku": "Misumi SAR320"
-   },
-   {
-    "mesh": "v_sar2m",
-    "name": "SAR320 -u moving member",
-    "kind": "vendor",
-    "material": "aluminium",
-    "qty": 0,
-    "body": "fun",
-    "note": "part of the SAR320 above",
-    "sku": "Misumi SAR320"
-   },
-   {
-    "mesh": "v_hub_p",
-    "name": "swing hub +u with the 40T MOD 2 gear",
-    "kind": "print",
-    "material": "PETG",
-    "qty": 1,
-    "body": "swing",
-    "note": "F6801 pressed in, flange outboard; M3 heat-set x 2"
-   },
-   {
-    "mesh": "v_hub_m",
-    "name": "swing hub -u",
-    "kind": "print",
-    "material": "PETG",
-    "qty": 1,
-    "body": "swing",
-    "note": "F6801 pressed in, flange inboard; M3 heat-set x 2"
-   },
-   {
-    "mesh": "v_brgp",
-    "name": "swing bearing +u",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 1,
-    "body": "swing",
-    "note": "12 x 21 x 5 flanged",
-    "sku": "F6801"
-   },
-   {
-    "mesh": "v_brgm",
-    "name": "swing bearing -u",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 1,
-    "body": "swing",
-    "note": "12 x 21 x 5 flanged",
-    "sku": "F6801"
-   },
-   {
-    "mesh": "v_m3_hubs",
-    "name": "member-to-hub screws",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 4,
-    "body": "swing",
-    "note": "M3 countersunk into heat-set inserts in the hub arms",
-    "sku": "ISO 10642 M3x8"
-   },
-   {
-    "mesh": "v_rod",
-    "name": "push-rod",
-    "kind": "laser",
-    "material": "acetal 1/4 in (6.35)",
-    "qty": 1,
-    "body": "rod",
-    "note": "2 x 6.1 eyes; a PETG print also works (see adjust.funnel_ds note)"
-   },
-   {
-    "mesh": "v_fn_spacers",
-    "name": "axle spacers (1 mm +u, 1.5 mm -u)",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 2,
-    "body": "frame",
-    "note": "12 mm ID shim spacers"
-   },
-   {
-    "mesh": "v_fn_servo",
-    "name": "swing servo (Axon MINI MK2 (goBILDA, low profile))",
-    "kind": "vendor",
-    "material": "-",
-    "qty": 1,
-    "body": "frame",
-    "note": "drawn as a solid stand-in at its STEP size",
-    "sku": "goBILDA 2004-0025-0001"
-   },
-   {
-    "mesh": "v_fn_servo_spacers",
-    "name": "servo standoffs",
-    "kind": "hardware",
-    "material": "aluminium",
-    "qty": 4,
-    "body": "frame",
-    "note": "M4 x 10 round spacers"
-   },
-   {
-    "mesh": "v_fn_servo_screws",
-    "name": "servo screws",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 4,
-    "body": "frame",
-    "note": "M4 socket heads through the ears + spacers into the tapped plate"
-   },
-   {
-    "mesh": "v_fn_servo_shaft",
-    "name": "servo shaft (cut short)",
-    "kind": "vendor",
-    "material": "aluminium",
-    "qty": 1,
-    "body": "frame",
-    "note": "8 mm REX servo shaft, cut",
-    "sku": "goBILDA 1922-0025-0036"
-   },
-   {
-    "mesh": "v_fn_pinion",
-    "name": "swing pinion 24T MOD 2",
-    "kind": "print",
-    "material": "PETG",
-    "qty": 1,
-    "body": "frame",
-    "note": "8 mm REX bore; rides on the servo (drawn on frame)",
-    "print": {
-     "bed_orientation": "gear face down",
-     "size_mm": [
-      52.0,
-      52.0,
-      8.0
-     ]
-    }
-   },
-   {
-    "mesh": "v_fn_pinion_screw",
-    "name": "pinion screw + fender washer",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 1,
-    "body": "frame",
-    "note": "the 1922 shaft's M3 + an M3 fender washer"
-   },
-   {
-    "mesh": "v_fn_rodpin",
-    "name": "rod pivot P",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 1,
-    "body": "frame",
-    "note": "M5 tapped in the -u plate",
-    "sku": "ISO 7379 6x25"
-   },
-   {
-    "mesh": "v_fn_rodpin_spacers",
-    "name": "rod pivot spacers",
-    "kind": "hardware",
-    "material": "aluminium",
-    "qty": 2,
-    "body": "frame",
-    "note": "6 ID either side of the rod"
-   },
-   {
-    "mesh": "v_fn_stop_posts",
-    "name": "swing hard-stop posts",
-    "kind": "hardware",
-    "material": "steel",
-    "qty": 2,
-    "body": "frame",
-    "note": "M5 tapped in the +u plate",
-    "sku": "ISO 7379 6x30"
-   },
-   {
-    "mesh": "v_fn_stop_sleeves",
-    "name": "stop-post sleeves",
-    "kind": "hardware",
-    "material": "aluminium",
-    "qty": 2,
-    "body": "frame",
-    "note": "12 OD x 6 ID"
-   },
-   {
-    "mesh": "v_m_plate_p",
-    "name": "side plate +u (v5, extended for the funnel)",
-    "kind": "laser",
-    "material": "acetal 1/4 in",
-    "qty": 1,
-    "body": "frame",
-    "note": "v5_frame's plate, grown for the servo + stop posts"
-   },
-   {
-    "mesh": "v_m_plate_m",
-    "name": "side plate -u (v5, extended for the funnel)",
-    "kind": "laser",
-    "material": "acetal 1/4 in",
-    "qty": 1,
-    "body": "frame",
-    "note": "v5_frame's plate, grown for the rod pivot"
-   }
-  ],
-  "stop_posts_yz": [
-   [
-    78.51034271931753,
-    25.619837745296262
-   ],
-   [
-    -93.98888119728107,
-    -35.44488977671372
-   ]
-  ]
- },
- "flower": {
-  "body": "flowerbody",
-  "axis_p_mm": 271.0,
-  "quat": [
-   0,
-   0,
-   0,
-   1
-  ],
-  "park": [
-   30.0,
-   30.0,
-   0.0
-  ],
-  "top": 0.5437,
-  "tube_r": 0.0484,
-  "score_z": [
-   0.1335,
-   0.5437
-  ],
-  "why": "field model flower0 (FIRST field CAD): 132 boxes + its meshes; wall 67 mm behind its axis"
- },
- "robot": {
-  "file": "robot.glb",
-  "scale": 0.001,
-  "rot_z_deg": 90.0,
-  "pos": [
-   0.0,
-   -0.0010600000000000002,
-   0.0
-  ],
-  "why": "team 11-20 Full Robot CAD (decoded, hulls), drawn only"
+  "note": "drawn-only (contype 0, conaffinity 0, mass 0); the old generator-drawn turret/funnel parts were removed; funnel.parts mesh names refer to the generator export, not to this scene"
  }
 }

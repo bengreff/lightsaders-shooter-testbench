@@ -4,7 +4,7 @@ Interactive simulations of our FTC team's turret shooters for the 2026-27 BIOBUZ
 pack of our v5 turret.
 
 - **Testbench:** https://bengreff.github.io/lightsaders-shooter-testbench/ : three turrets (group "Compare"): the team's POLLEN turret on
-  the robot today, our v5 for both balls (one motor, one servo), and a sprung passive turret built as a benchmark.
+  the robot today, our v5 final for both balls (flywheel motor, squishy on its own servo, one hood servo; ready to build), and a sprung passive turret built as a benchmark.
 - **Turret comparison:** https://bengreff.github.io/lightsaders-shooter-testbench/compare/
 - **v5 build pack:** https://bengreff.github.io/lightsaders-shooter-testbench/build/
 
