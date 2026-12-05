@@ -67,6 +67,7 @@
   "V5_SV_PROF": 1,
   "SQ_DRIVE": 1,
   "SQ_UP": 1.6,
+  "SQ_SVV": 7.4,
   "FLY_LAW": 2,
   "V5_MECH": 1,
   "V5_FRAME": 1,
@@ -1429,25 +1430,25 @@
          362.0
         ]
        ],
-       "mass": 0.24803306126418842,
-       "r": 0.06282726705412404,
-       "psi_deg": 55.58905293205885,
-       "I": 0.0017502648446216643,
+       "mass": 0.18200434190043355,
+       "r": 0.07211876918524213,
+       "psi_deg": 56.88665974618349,
+       "I": 0.001519073495563763,
        "parts": [
         "v_v5entry 17 g",
         "v_v5sidea 29 g",
         "v_v5sideb 29 g",
         "v_m_lwing 10 g",
-        "v_m_lplate 63 g",
+        "v_m_lplate 31 g",
         "v_m_ljoint 0 g",
         "v_m_lbear 9 g",
         "v_m_lwing_m 10 g",
-        "v_m_lplate_m 63 g",
+        "v_m_lplate_m 31 g",
         "v_m_ljoint_m 0 g",
         "v_m_lbear_m 9 g",
-        "v_m_pawl_pivot 2 g",
+        "v_m_pawl_pivot 1 g",
         "v_m_pawl_pivot_nut 4 g",
-        "v_m_pawl 4 g"
+        "v_m_pawl 2 g"
        ]
       },
       {
@@ -1462,20 +1463,20 @@
          400.0
         ]
        ],
-       "mass": 0.18845130926341155,
-       "r": 0.058311102848836394,
-       "psi_deg": 38.801821980574886,
-       "I": 0.0013297950740593578,
+       "mass": 0.14759888838870272,
+       "r": 0.06519249739193594,
+       "psi_deg": 39.54700203654734,
+       "I": 0.0012117391848533241,
        "parts": [
         "v_v5top 53 g",
         "v_m_twing 8 g",
-        "v_m_tplate 41 g",
+        "v_m_tplate 21 g",
         "v_m_tjoint 0 g",
         "v_m_tbear 9 g",
         "v_m_pin 6 g",
         "v_m_pin_nut 4 g",
         "v_m_twing_m 8 g",
-        "v_m_tplate_m 39 g",
+        "v_m_tplate_m 20 g",
         "v_m_tjoint_m 0 g",
         "v_m_tbear_m 9 g",
         "v_m_pin_m 6 g",
@@ -1498,16 +1499,16 @@
          218.0
         ]
        ],
-       "mass": 0.1716930661652879,
-       "r": 0.08819619379730426,
-       "psi_deg": 35.964587533879296,
-       "I": 0.0019269372596177647,
+       "mass": 0.13526600695099,
+       "r": 0.09564549137892442,
+       "psi_deg": 37.289636530846984,
+       "I": 0.0017351489361503499,
        "parts": [
         "v_v5ncen 42 g",
-        "v_m_nplate 36 g",
+        "v_m_nplate 18 g",
         "v_m_njoint 0 g",
         "v_m_nbear 9 g",
-        "v_m_nplate_m 36 g",
+        "v_m_nplate_m 18 g",
         "v_m_njoint_m 0 g",
         "v_m_nbear_m 9 g",
         "v_m_nstrap 38 g"
@@ -1531,21 +1532,21 @@
   },
   "inject": "squish",
   "squish_servo": {
-   "R": 2.4,
-   "Kt": 0.20043478260869568,
-   "Ke": 0.22918311805232927,
-   "T_fric": 0.04008695652173914,
-   "V": 6.0,
+   "R": 2.466666666666667,
+   "Kt": 0.19133574007220217,
+   "Ke": 0.2249902085170808,
+   "T_fric": 0.0440072202166065,
+   "V": 7.4,
    "up": 1.6,
    "joint": "squish",
    "actuator": "squish_servo",
    "u0": 1.0,
    "sku": "2000-0025-0004",
-   "stall_nm": 0.461,
-   "free_rpm": 230.00000000000003,
-   "squishy_free_rpm": 368.00000000000006,
+   "stall_nm": 0.53,
+   "free_rpm": 290.0,
+   "squishy_free_rpm": 463.99999999999994,
    "rotor_J_out": 0.00034,
-   "why": "the squishy on its own servo (Ben 2026-12-05): 2000-0025-0004 continuous, 6 V (0.461 N m stall, 230 rpm no load, vendor), x1.6 to the squishy; straight torque-speed line, brakes at u 0; rotor 0.00034 kg m2 at its output (guessed)"
+   "why": "the squishy on its own servo (Ben 2026-12-05): 2000-0025-0004 continuous, 7.4 V (0.530 N m stall, 290 rpm no load, vendor), x1.6 to the squishy; straight torque-speed line, brakes at u 0; rotor 0.00034 kg m2 at its output (guessed)"
   },
   "squish": {
    "hub_joint": "squish",
@@ -2056,7 +2057,9 @@
     "top": 41.0,
     "lower": 51.0,
     "nectar": 64.25,
-    "t": 6.35
+    "t": 3.175,
+    "pinion": 41.175000000000004,
+    "bearing_off": -1.0
    },
    "latch": {
     "kind": "pawl + track for the pin + fixed ring",
@@ -2085,13 +2088,23 @@
    "frame": {
     "plates": {
      "inner_u": 76.575,
-     "t": 6.35,
+     "t": 3.175,
+     "outer_u": 79.75,
      "outline_area_mm2": 19125,
      "bounds_yz": [
       -94.4,
       -147.9,
       30.0,
       46.9
+     ],
+     "servo_u0": 60.575,
+     "servo_standoff": [
+      16.0,
+      0.0
+     ],
+     "ear_screws_mm": [
+      16.0,
+      25.0
      ]
     },
     "motor": {
@@ -2368,27 +2381,86 @@
        ]
       ]
      },
+     "ear_screw": "2800-0004-0014",
+     "ear_nuts": [
+      {
+       "yz": [
+        -61.75,
+        -105.7
+       ],
+       "washer_u": [
+        -79.75,
+        -80.75
+       ],
+       "nut_u": [
+        -80.75,
+        -85.6
+       ]
+      },
+      {
+       "yz": [
+        -61.75,
+        -95.7
+       ],
+       "washer_u": [
+        -79.75,
+        -80.75
+       ],
+       "nut_u": [
+        -80.75,
+        -85.6
+       ]
+      },
+      {
+       "yz": [
+        -12.75,
+        -105.7
+       ],
+       "washer_u": [
+        -79.75,
+        -80.75
+       ],
+       "nut_u": [
+        -80.75,
+        -85.6
+       ]
+      },
+      {
+       "yz": [
+        -12.75,
+        -95.7
+       ],
+       "washer_u": [
+        -79.75,
+        -80.75
+       ],
+       "nut_u": [
+        -80.75,
+        -85.6
+       ]
+      }
+     ],
      "mesh_phase_deg": {
       "gear": -2.5,
       "pinion": -0.0
      }
     },
     "axle": {
-     "shaft_mm": 204.5,
+     "shaft_mm": 201.3,
      "spacers_mm": [
       5.0,
-      8.0,
+      6.5,
       8.25,
-      19.67,
-      27.67
+      18.0,
+      26.0
      ],
      "ends_u": [
       -109.0,
-      95.52
+      92.35
      ]
     },
     "squishy": {
-     "shaft_mm": 188.4,
+     "shaft_mm": 182.1,
      "fixed": true
     },
     "ears": {
@@ -2454,6 +2526,7 @@
      "m_sq_gear_screws": "steel",
      "m_sq_hub_screw": "steel",
      "m_sq_servo_screws": "steel",
+     "m_sq_servo_nuts": "steel",
      "m_plate_p": "acetal",
      "m_plate_m": "acetal",
      "m_plate_ear_screws": "steel:4"
@@ -2480,7 +2553,7 @@
        ]
       ],
       "t": [
-       63.575,
+       60.575,
        -33.78945716688095,
        -41.406793939733106
       ]
@@ -2781,9 +2854,9 @@
    "no_load_deg_s": 667.0,
    "power": "REV Servo Hub / Servo Power Module / goBILDA 6V injector (R502)",
    "moving_mass_g": {
-    "plow": 248,
-    "arm": 188,
-    "ncen": 172
+    "plow": 182,
+    "arm": 148,
+    "ncen": 135
    }
   },
   "v5": {
@@ -2836,7 +2909,7 @@
   "id": "onehood_v5m",
   "label": "v5 final",
   "group": "Compare",
-  "describe": "Turret v5 FINAL (2026-12-05): the flywheel (1 Hogback + 2 steel discs) on its own motor; the squishy feed on its OWN servo (goBILDA Super Speed, continuous, 6 V, geared up 1.6x: 368 rpm no load): it holds each ball in the nip and feeds it only on command, slow and precise (Ben: a belt to the flywheel jams). ONE hood servo through a sector gear switches POLLEN / NECTAR and sets the exit; every hood part turns about the flywheel axle. No FLOWER funnel (its side plates are kept, so it bolts on later). MIXED fires POLLEN, NECTAR, ... in real time."
+  "describe": "Turret v5 FINAL (2026-12-05): the flywheel (1 Hogback + 2 steel discs) on its own motor; the squishy feed on its OWN servo (goBILDA Super Speed, continuous, 290 rpm no load, geared up 1.6x: 464 rpm): it holds each ball in the nip and feeds it only on command, slow and precise (Ben: a belt to the flywheel jams). ONE hood servo through a sector gear switches POLLEN / NECTAR and sets the exit; every hood part turns about the flywheel axle. No FLOWER funnel (its side plates are kept, so it bolts on later). MIXED fires POLLEN, NECTAR, ... in real time."
  },
  "parts": [
   {
@@ -2874,10 +2947,10 @@
  "drawn": {
   "source": "team CAD (out/turret_cad/v5/team_cad_final/build: items.json + meshes, the 'team_cad_final' STEP package)",
   "tool": "tools/v5_teamcad_visuals.py",
-  "parts": 191,
+  "parts": 195,
   "geoms": 60,
   "per_body": {
-   "frame": 73,
+   "frame": 77,
    "ext": 21,
    "hood": 17,
    "ncen": 13,
@@ -2886,7 +2959,7 @@
    "v5latch": 1,
    "squish": 5
   },
-  "faces": 145886,
+  "faces": 146611,
   "skipped": [
    "squishy wheel",
    "ref 3208-0004-0001 Turret Gear Ring (simplified)",

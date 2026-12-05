@@ -17,12 +17,12 @@
  "plate_m": {
   "group": "acetal",
   "col": "#2a2a2c",
-  "note": "side plate, motor side (-u): squishy servo window + 4 tapped holes; the funnel's rod-pin hole (for later)"
+  "note": "side plate, motor side (-u): squishy servo window + 4 clearance holes (through bolts, nylocs outside); the funnel's rod-pin hole (for later)"
  },
  "plate_ear_screws": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "2 x M4 x 20 button heads into the ears' nuts, 4 x M4 x 30 into the buttresses' nuts"
+  "note": "2 x M4 x 16 button heads into the ears' nuts, 4 x M4 x 25 into the buttresses' nuts"
  },
  "motor": {
   "group": "bought",
@@ -42,7 +42,7 @@
  "servo_standoffs": {
   "group": "bought",
   "col": "#cfd2d8",
-  "note": "4 x 12 mm M4 standoffs + 8 mm washers, M4 x 10 / M4 x 12 screws"
+  "note": "4 x 16 mm M4 standoffs, M4 x 10 screws at both ends (flat heads outside)"
  },
  "servo_hub": {
   "group": "bought",
@@ -57,7 +57,7 @@
  "fly_shaft": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "12 mm REX shaft, cut to 204.5 mm"
+  "note": "12 mm REX shaft, cut to 201.3 mm"
  },
  "fly_bearings_plates": {
   "group": "bought",
@@ -97,7 +97,7 @@
  "sq_shaft": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "8 mm REX shaft cut to 188.4 mm, 1611 bearings, 4 collars"
+  "note": "8 mm REX shaft cut to 182.1 mm, 1611 bearings, 4 collars"
  },
  "top_half": {
   "group": "print",
@@ -162,7 +162,7 @@
  "sq_servo": {
   "group": "bought",
   "col": "#1e1e20",
-  "note": "squishy servo: goBILDA 2000-0025-0004 Super Speed (continuous), 4 x M4 x 10 into the -u plate"
+  "note": "squishy servo: goBILDA 2000-0025-0004 Super Speed (continuous), 4 x M4 x 14 through the -u plate, washers + nylocs outside"
  },
  "sq_servo_hub": {
   "group": "bought",

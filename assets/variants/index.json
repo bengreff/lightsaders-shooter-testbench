@@ -4,7 +4,7 @@
   "folder": "onehood_v5m",
   "label": "v5 final",
   "group": "Compare",
-  "describe": "Turret v5 FINAL (2026-12-05): the flywheel (1 Hogback + 2 steel discs) on its own motor; the squishy feed on its OWN servo (goBILDA Super Speed, continuous, 6 V, geared up 1.6x: 368 rpm no load): it holds each ball in the nip and feeds it only on command, slow and precise (Ben: a belt to the flywheel jams). ONE hood servo through a sector gear switches POLLEN / NECTAR and sets the exit; every hood part turns about the flywheel axle. No FLOWER funnel (its side plates are kept, so it bolts on later). MIXED fires POLLEN, NECTAR, ... in real time."
+  "describe": "Turret v5 FINAL (2026-12-05): the flywheel (1 Hogback + 2 steel discs) on its own motor; the squishy feed on its OWN servo (goBILDA Super Speed, continuous, 290 rpm no load, geared up 1.6x: 464 rpm): it holds each ball in the nip and feeds it only on command, slow and precise (Ben: a belt to the flywheel jams). ONE hood servo through a sector gear switches POLLEN / NECTAR and sets the exit; every hood part turns about the flywheel axle. No FLOWER funnel (its side plates are kept, so it bolts on later). MIXED fires POLLEN, NECTAR, ... in real time."
  },
  {
   "id": "team_pollen",
