@@ -2,9 +2,9 @@
  {
   "id": "onehood_v5m",
   "folder": "onehood_v5m",
-  "label": "v5 final",
+  "label": "v5 durable",
   "group": "Compare",
-  "describe": "Turret v5 FINAL (2026-12-05): the flywheel (1 Hogback + 2 steel discs) on its own motor; the squishy feed on its OWN servo (goBILDA Super Speed, continuous, 290 rpm no load, geared up 1.6x: 464 rpm): it holds each ball in the nip and feeds it only on command, slow and precise (Ben: a belt to the flywheel jams). ONE hood servo through a sector gear switches POLLEN / NECTAR and sets the exit; every hood part turns about the flywheel axle. No FLOWER funnel (its side plates are kept, so it bolts on later). MIXED fires POLLEN, NECTAR, ... in real time."
+  "describe": "Turret V5 DURABLE (2026-12-07, the final v5; team repo CAD/mechanisms/Turret V5 Durable): v5 final rebuilt to last 10,000 shots with fast POLLEN / NECTAR switching, drawn from the SolidWorks parts. Same ball contacts as v5 final: the flywheel (1 Hogback + 2 steel discs) on its own motor, the squishy feed on its own servo (goBILDA Super Speed, 1.6x up), ONE hood servo through a sector gear. New: prints solid (100 % infill); NECTAR strap 1.5x wider and deeper, its tongue backed by a pad; top-half plates 3 layers at the hub; hood gear and pinion doubled; steel shoulder-screw pins; a doubler round the hood servo; latch ring and pawl doubled; a clamp ties the motor to the servo-side plate. The hood switches with the REQUIRED optimised profile (speed gates at the pickups and landings, gentle in the NECTAR zone): POLLEN <-> NECTAR in about 0.7-0.8 s. MIXED fires POLLEN, NECTAR, ... in real time."
  },
  {
   "id": "team_pollen",

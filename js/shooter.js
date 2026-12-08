@@ -97,6 +97,7 @@ export class Servos {
    *  sequence from its calibrated move; here the hood's angle triggers it). No profile, or no zone crossed: the setpoint = the target. */
   static stepSetpoint(M, st, tgt, dt) {
     const P = M.profile;
+    if (P && P.on && P.gates) { Servos.stepGates(P.gates, M, st, tgt, dt); return; }
     if (!P || !P.on) { st.sp = tgt; return; }
     const tol = 1.5 * Math.PI / 180;
     for (const [lo, hi] of P.zones_down || []) {
@@ -106,12 +107,39 @@ export class Servos {
     }
     st.sp = tgt;
   }
+  /** 2026-12-07 (turret v5 durable, struct/switch_opt.py): the setpoint as a trapezoid through SPEED GATES, the robot's switching
+   *  profile optimised to settle as fast as possible within the parts' load limits: arrive at the lower half's pickup (lf, going up)
+   *  at v1 and at the NECTAR tooth's pickup (nf) at v2, decelerating at a_app; inside the NECTAR zone |acceleration| <= a3 so the tooth
+   *  rides the pin on gravity; arrive at the NECTAR landing (nf, going down) at v4 and the lower half's landing (lf) at v5; elsewhere
+   *  the servo's full speed (a_free). G: {v1, v2, a_app, a3, v4, v5, lf, nf, a_free} (rad, rad/s, rad/s2, hood angle). */
+  static stepGates(G, M, st, tgt, dt) {
+    let sp = st.sp ?? st.th, v = st.spv ?? 0;
+    const dir = Math.sign(tgt - sp);
+    if (dir === 0 || Math.abs(tgt - sp) < 1e-9) { st.sp = tgt; st.spv = 0; st.spdir = 0; return; }
+    if (st.spdir !== dir) v = 0;                                   // a new move (or a reversal) starts from rest
+    const LF = G.lf, NF = G.nf, z = 0.5 * Math.PI / 180, vmax = M.w0 / M.ratio, aFree = G.a_free ?? 400;
+    const inNZ = sp > NF - z;
+    let va = Math.sqrt(2 * (tgt > NF - z ? G.a3 : G.a_app) * Math.abs(tgt - sp));
+    if (dir > 0) {
+      if (sp < LF && tgt > LF) va = Math.min(va, Math.sqrt(G.v1 * G.v1 + 2 * G.a_app * (LF - sp)));
+      if (sp < NF && tgt > NF) va = Math.min(va, Math.sqrt(G.v2 * G.v2 + 2 * G.a_app * (NF - sp)));
+    } else {
+      if (sp > NF && tgt < NF) va = Math.min(va, Math.sqrt(G.v4 * G.v4 + 2 * G.a3 * (sp - NF)));
+      if (sp > LF && tgt < LF) va = Math.min(va, Math.sqrt(G.v5 * G.v5 + 2 * G.a_app * (sp - LF)));
+    }
+    va = Math.min(va, vmax);
+    const acc = inNZ ? G.a3 : aFree, dec = inNZ ? G.a3 : Math.max(G.a_app, aFree);
+    v = Math.max(0, Math.min(v + acc * dt, Math.max(v - dec * dt, va)));
+    sp += dir * v * dt;
+    if ((tgt - sp) * dir <= 0) { sp = tgt; v = 0; }
+    st.sp = sp; st.spv = v; st.spdir = dir;
+  }
   /** Seconds until servo k comes to rest within tol (rad) of its target, by running its model ahead (no model: slew time). */
   eta(k, tol, max_s = 1.5) {
     const s = this.S[k];
     if (!s.model) return Math.abs(s.tgt - s.cmd) / s.speed;
     tol = tol ?? Servos.settleTol(s.model);
-    const st = { sp: s.sp ?? s.cmd, goal: 0, th: s.cmd, w: s.w, Iprev: s.Iprev, tau: 0 }, dt = 5e-4;
+    const st = { sp: s.sp ?? s.cmd, spv: s.spv, spdir: s.spdir, goal: 0, th: s.cmd, w: s.w, Iprev: s.Iprev, tau: 0 }, dt = 5e-4;
     let t = 0;
     while (t < max_s && !(Math.abs(st.th - s.tgt) < tol && Math.abs(st.w) < 5 * Math.PI / 180)) {
       Servos.stepSetpoint(s.model, st, s.tgt, dt); st.goal = Servos.commandFor(s.model, st.sp); Servos.stepModel(s.model, st, dt); t += dt;
@@ -139,10 +167,10 @@ export class Servos {
         continue;
       }
       if (s.model) {                                  // the modelled servo (v5 hood): its motion from torque, not a slew
-        const st = { sp: s.sp ?? s.cmd, goal: 0, th: s.cmd, w: s.w, Iprev: s.Iprev, tau: s.tau };
+        const st = { sp: s.sp ?? s.cmd, spv: s.spv, spdir: s.spdir, goal: 0, th: s.cmd, w: s.w, Iprev: s.Iprev, tau: s.tau };
         Servos.stepSetpoint(s.model, st, s.tgt, dt); st.goal = Servos.commandFor(s.model, st.sp);
         Servos.stepModel(s.model, st, dt);
-        s.sp = st.sp; s.cmd = st.th; s.w = st.w; s.Iprev = st.Iprev; s.tau = st.tau;
+        s.sp = st.sp; s.spv = st.spv; s.spdir = st.spdir; s.cmd = st.th; s.w = st.w; s.Iprev = st.Iprev; s.tau = st.tau;
         sim.ctrlv[s.aid] = s.cmd;
         if (s.rigid) { sim.qpos[s.qadr] = s.cmd; sim.qvel[s.vadr] = s.w; }
         continue;
@@ -579,7 +607,14 @@ export class Shooter {
   readyToFeed(bt, margin = 0.03) {
     const S = this.servos.S.angle, lead = this.leadS[bt] ?? this.M.controller.shot.lead_s?.[bt];
     if (!this.chain || !S.model || !(lead > margin)) return this.settled();
-    return this.hub.ready(this.D.gate_tol) && this.servos.eta('angle') <= lead - margin;
+    if (!this.hub.ready(this.D.gate_tol)) return false;
+    // 2026-12-07: eta() runs the servo model to rest (~1-3k model steps); asked on EVERY physics step during a mixed burst's
+    // swing it made the page run 3-4x slower than real time. Re-run it at most every 2 ms of sim time for an unchanged target,
+    // counting down in between (the decision moves by <= 2 ms against a >= 30 ms margin).
+    const C = this._etaC, now = this.sim.time;
+    if (!C || C.tgt !== S.tgt || now - C.t > 0.002 || now < C.t) this._etaC = { t: now, tgt: S.tgt, eta: this.servos.eta('angle') };
+    const eta = Math.max(0, this._etaC.eta - (now - this._etaC.t));
+    return eta <= lead - margin;
   }
   targetRpm() { return this.hub.targetRpm(); }
   setAngle(arm_deg) {

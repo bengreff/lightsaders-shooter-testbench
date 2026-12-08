@@ -2,11 +2,11 @@
 
 FTC team 12928 Lightsaders, 2026-27 season. Three turrets in one simulator, picked from the menu (group "Compare"):
 1. **Team turret**: the POLLEN turret on our robot today, decoded from the team's CAD, running the robot's own speed loop.
-2. **v5 final**: our design for both balls (POLLEN and NECTAR), ready to build: the flywheel motor, the squishy feed on its own servo, and ONE hood servo.
+2. **v5 durable**: our design for both balls (POLLEN and NECTAR), ready to build: the flywheel motor, the squishy feed on its own servo, and ONE hood servo. It is v5 final reinforced to last 10,000 shots with fast POLLEN / NECTAR switching (2026-12-07), and its hood runs a required switching profile.
 3. **Passive sprung**: a benchmark only; v4's one hood held by an abstract spring, pushed open by a NECTAR.
 
 - **[Turret comparison](compare/)**: the fair comparison of the three, every number and how it was measured (made 2026-11-19 with the earlier v5: squishy belted to the flywheel, 4 discs).
-- **[v5 build pack](build/)**: parts list, plates to cut, prints (sliced), assembly steps and the STEP of v5 final.
+- **[v5 build pack](build/)**: Turret V5 Durable: what to buy, plates to cut, every print sliced (100 % infill), the assembly steps and the hood's required switching profile. The CAD (SolidWorks, STEP, STL, DXF) is in the team repo: `CAD/mechanisms/Turret V5 Durable/`.
 
 All numbers come from this simulator, an ideal environment: no measurement error and no hardware precision limits, so real life will likely
 be slightly lower.
@@ -16,6 +16,19 @@ be slightly lower.
 Our FTC team's turret shooter for the 2026-27 BIOBUZZ season, for both balls, simulated: the parts that touch a ball, the
 mechanisms that move the hood pieces and the frame that holds them (drawn; the robot's goBILDA 3208 gear ring is shown underneath).
 
+## Turret V5 Durable (2026-12-07)
+v5 final rebuilt in SolidWorks to last **10,000 shots with rapid POLLEN / NECTAR switching** (our own FE: every printed part at or under
+about 25 % of its strength per shot or per switch, every acetal part under 30 %). The ball-contact faces, the drive and the mounting are
+unchanged, so the physics here is exactly v5 final's; the drawing is the durable SolidWorks parts. What changed:
+- every print solid (100 % infill); the NECTAR tooth's strap 1.5x wider and 3.5 mm deeper, its tongue backed by a 4 mm pad (the base piece
+  pocketed to match); the base piece 3.5 mm thicker behind the static NECTAR teeth;
+- the top half's acetal plates are 3 layers at the hub (an inner doubler, the +u one a second 40T layer, and an outer layer), the hood gear
+  and its pinion 2 layers each (6.35 mm), the pins steel ISO 7379 shoulder screws;
+- a doubler plate round the hood servo, the latch ring and the latch pawl doubled, a printed clamp tying the motor can to the servo-side plate;
+- **the hood's switching profile is required**: the hood slows into the pins (at most 218 deg/s at 38 deg, 51 deg/s at 182 deg), stays
+  gentle while it carries the NECTAR tooth (at most 1930 deg/s2) and lands softly (135 and 186 deg/s). At full servo speed the pins would
+  hit at 200-400 N. The testbench runs this profile.
+
 ## The design
 - **The flywheel motor:** a goBILDA Hogback flywheel (96 mm) with 2 steel discs, on its own goBILDA 5203 motor (HTD 24T:24T).
 - **The squishy feed on its own servo** (2026-12-05): a squishy belted to the flywheel jammed and cost consistency on the real robot,
@@ -23,7 +36,7 @@ mechanisms that move the hood pieces and the frame that holds them (drawn; the r
   48T : 30T (1.6x: 464 rpm with no load). It holds each ball in the nip and feeds it only when the robot fires: slow and precise. Below about 300 rpm a POLLEN fed
   at a low wheel speed stalls before the flywheel takes it (25 of 60 jammed at 230 rpm, 0 of 60 from 368 rpm up in this simulation).
 - **One hood servo** (goBILDA 2000-0025-0003, 25-3 Speed, at 6 V through a REV Servo Hub or servo power module) turns a 40-tooth
-  sector gear on the flywheel axle (1.333 : 1), so 213 deg of hood travel is 284 deg of servo.
+  sector gear on the flywheel axle (1.333 : 1; gear and pinion 2 layers each), so 213 deg of hood travel is 284 deg of servo.
 - **The flywheel: 1 Hogback + 2 steel discs, and our own speed loop**, on the motor as fitted to our robot's logs. Every 10 ms, from
   the encoder's whole ticks, the battery voltage and the robot's own feed command: the motor model predicts the speed (corrected by
   what the loop has learned the model misses), the ticks correct it, smoothly while the wheel runs steady and quickly just after a
@@ -47,16 +60,17 @@ mechanisms that move the hood pieces and the frame that holds them (drawn; the r
   hook stays behind the end of a fixed ring; the balls' push goes through the hook into the ring and the pawl's pivot. To switch,
   the track bends: the pin turns the pawl and draws the hook in under the ring. While carried, the ring keeps the pawl turned, so
   the lower half is locked to the top half (about 1.5 deg of play) and cannot drop over the top. Built to last: the ring is acetal
-  on steel standoffs, the lower half's rest stops are solid cheeks of the NECTAR support, the ring's end is fitted to the hook
-  (no play), and the pin and the pawl's pivot are steel shoulder screws clamped to their plates.
+  on steel standoffs (doubled: 2 layers, and 2 pawl layers), the lower half's rest stops are solid cheeks of the NECTAR support, the
+  ring's end is fitted to the hook (no play), the pins are steel shoulder screws clamped through the top half's 3-layer plates and
+  the pawl turns on a goBILDA standoff.
 - **One servo does every change:**
   - 0-31 deg: POLLEN exit angle (about 56-88 deg), only the central top tooth moves;
   - 31-38 deg: the pin turns the latch open; from 38 deg it lifts the lower half; both swing up over the flywheel;
   - from 182 deg they push NECTAR's central tooth out: NECTAR exit angle about 58-88 deg.
-- **Switching POLLEN to NECTAR** takes about 0.58 s and back about 0.48 s (1/8 in plates; 0.63 s with the old 1/4 in ones), from the servo's catalogue torque and speed, the hood
-  parts' weight and inertia, and guessed loop gains. On the way back the code stops the hood just above where the lower half lands
-  and eases it down through the landing (about 150 instead of 590 deg/s). **MIXED** fires POLLEN, NECTAR, POLLEN, NECTAR in real
-  time: the hood swings as soon as a ball has left it.
+- **Switching POLLEN to NECTAR** follows the required profile: about 0.7-0.8 s each way (the optimiser's settle 0.68-0.78 s; here the hood
+  reaches its target within 0.5 deg in about 1.0 s, and a MIXED burst feeds a ball every 0.75-0.79 s), from the servo's catalogue torque and
+  speed, the durable hood parts' weight and inertia, and guessed loop gains. (v5 final switched at full speed in 0.48-0.58 s: the profile
+  is what lets the parts last.) **MIXED** fires POLLEN, NECTAR, POLLEN, NECTAR in real time: the hood swings as soon as a ball has left it.
 
 - **The frame:**
   - every acetal part (side plates, hood plates, latch, gears) is 1/8 in (3.175 mm; Ben 2026-12-05: "plenty sturdy"); the two side
@@ -68,9 +82,10 @@ mechanisms that move the hood pieces and the frame that holds them (drawn; the r
   - the squishy is fixed (8 mm REX in bearings in both plates); its servo's ears are screwed flat to the inside of the -u plate
     (4 x M4 through bolts with nyloc nuts), its case out through a window; a 1906 servo hub carries the 48T aluminium gear, which meshes a 30T
     steel gear on the squishy shaft (31.2 mm centres);
-  - the hood servo is screwed to its plate on 4 standoffs;
+  - the hood servo is screwed to its plate on 4 standoffs, a doubler plate round its window; a printed clamp round the motor can
+    is tied to the servo-side plate by 2 goBILDA 38 mm standoffs;
   - the side plates are the FLOWER funnel's plates (its holes and window already cut), so the funnel can be bolted on later.
-- **Mass as drawn:** about 2.73 kg (derived from the team CAD; prints counted at 1.0 g/cm3): the 1/8 in plates took 356 g off the 3.09 kg of the 1/4 in build. The team's POLLEN turret is 1.27 kg counted the same way.
+- **Mass:** 3.15 kg (SolidWorks; prints solid, 100 % infill; the robot-side drive not counted); v5 final 2.68 kg. The team's POLLEN turret is 1.27 kg (counted from its CAD, prints at 1.0 g/cm3).
 
 ## Measured in this simulation
 | | |
@@ -79,8 +94,8 @@ mechanisms that move the hood pieces and the frame that holds them (drawn; the r
 | TARGET check: 60 random targets per ball, each fired 4 times | the map's own error (rms): POLLEN 0.31 % speed / 0.38 deg, NECTAR 0.26 % / 0.24 deg; shot-to-shot spread of the balls themselves: POLLEN 0.31 % / 0.45 deg, NECTAR 0.26 % / 0.38 deg; 0 jams in 464 shots |
 | Mechanisms + frame over the whole servo travel | no part touches another; every part at least 1.2 mm from the balls |
 | Reach from the swivel axis (R105, 228.6 mm) | 173.9 mm at most |
-| Six balls of one kind in a row (6.0 m/s at 65 deg; 9 bursts each) | POLLEN 1.52 s, NECTAR 1.58 s from the first exit to the last (means), 0 jams in 108 balls; speed error 0.27-0.36 % rms, elevation 0.61-0.66 deg |
-| MIXED P N P N (6.0 m/s at 65 deg, and 7.5 m/s at 58 deg; 9 bursts each) | 1.77-1.86 s from the first ball's exit to the last, 0 jams in 72 balls; speed error 0.31-0.49 % rms, elevation 0.53-0.87 deg |
+| Six balls of one kind in a row (6.0 m/s at 65 deg; 9 bursts each; v5 final, the same ball physics) | POLLEN 1.52 s, NECTAR 1.58 s from the first exit to the last (means), 0 jams in 108 balls; speed error 0.27-0.36 % rms, elevation 0.61-0.66 deg. With the durable hood (one burst each, 2026-12-07): POLLEN 1.49 s, NECTAR 1.69 s, 0 jams |
+| MIXED P N P N P N with the switching profile (TARGET 6.0 m/s at 72.5 deg; one burst, 2026-12-07) | 3.85 s from the first ball's exit to the last (a ball every 0.75-0.79 s), 0 jams; speed error -0.28..+0.69 %, elevation -0.91..+0.21 deg |
 
 ## What is NOT verified
 - Nothing here has been built. The frame's goBILDA parts are placed from their own CAD (every fastener checked engaged in the team
@@ -90,9 +105,9 @@ mechanisms that move the hood pieces and the frame that holds them (drawn; the r
   of each kind): balls pushed up from a random point of the bore at 0.5-2 m/s, tilted up to 10 deg, until seated: 0 jams (also with the
   measured ball-size spread, sd 0.53 %); a ball that only reaches the squishy and is left to it: NECTAR 51 of 52 jam (the old squishy
   belted to the flywheel: 17 of 52). The squishy cannot draw a NECTAR in from a first touch. The feeder itself is not designed yet.
-- 1/8 in side plates sway more: sideways stiffness 42 N/mm with the axles pinned (151 clamped), was 134 (417) at 1/4 in (derived). In the
-  pinned case a hood piece could rub a static tooth lightly above about 0.6 g sideways; clamped, above about 2 g. Not seen in any test.
-- The laser-cut gears are half as thick: hood pinion 25 MPa, sector 23 MPa at the hood servo's stall (acetal yields at about 65 MPa).
+- The durability numbers are our own FE (voxel, checked against beam theory) with the switching loads from a simulation of the hood's
+  real follower bodies; nothing has been fatigue tested. They hold only with the switching profile in the robot code.
+- 1/8 in side plates: the motor clamp now ties them together (side plates 11 -> 5 % of their strength in a 1 g jolt, FE).
 - The squishy's stiffness is fitted to one hand measurement; its deepest squash (33 mm here) is a guess.
 - The squishy servo is modelled at 290 rpm with no load (Ben; goBILDA's catalogue gives that at 7.4 V, 230 at 6 V) with the catalogue's
   matching torque and currents (a straight torque-speed line); its rotor inertia is a guess. At 230 rpm (1.6x: 368) it also fed with 0

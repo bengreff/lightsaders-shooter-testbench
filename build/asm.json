@@ -1,68 +1,123 @@
 {
+ "robot": {
+  "group": "robot",
+  "col": "#8d9096",
+  "note": "the robot's 3208 turret, turret plate and turret drive (stay on the robot)"
+ },
  "spigot": {
   "group": "print",
   "col": "#4fa8bd",
-  "note": "printed bore spigot: through the 3208's 105 mm bore, flange on the gear"
+  "note": "printed bore spigot"
  },
  "base": {
   "group": "print",
   "col": "#4fa8bd",
-  "note": "printed base piece"
+  "note": "printed base piece (durable)"
  },
- "plate_p": {
+ "base_screws": {
+  "group": "bought",
+  "col": "#a9adb4",
+  "note": "6 x M4 into the gear's tapped holes"
+ },
+ "base_nuts": {
+  "group": "bought",
+  "col": "#a9adb4",
+  "note": "6 captured M4 nuts (ears, buttresses)"
+ },
+ "servo_doubler": {
   "group": "acetal",
   "col": "#2a2a2c",
-  "note": "side plate, servo side (+u): hood servo window; the FLOWER funnel's holes and window (for later)"
+  "note": "servo doubler on the +u side plate's outer face + 2 stitch screws"
  },
  "plate_m": {
   "group": "acetal",
   "col": "#2a2a2c",
-  "note": "side plate, motor side (-u): squishy servo window + 4 clearance holes (through bolts, nylocs outside); the funnel's rod-pin hole (for later)"
+  "note": "side plate, motor side (-u)"
  },
- "plate_ear_screws": {
+ "plate_p": {
+  "group": "acetal",
+  "col": "#2a2a2c",
+  "note": "side plate, servo side (+u, durable)"
+ },
+ "plate_screws": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "2 x M4 x 16 button heads into the ears' nuts, 4 x M4 x 25 into the buttresses' nuts"
+  "note": "side plates to the base piece: ear + buttress screws"
+ },
+ "motor_screws": {
+  "group": "bought",
+  "col": "#a9adb4",
+  "note": "4 x M4 x 12 (motor face)"
  },
  "motor": {
   "group": "bought",
   "col": "#1e1e20",
   "note": "goBILDA 5203 Yellow Jacket"
  },
- "motor_screws": {
-  "group": "bought",
-  "col": "#a9adb4",
-  "note": "4 x M4 x 12 button heads"
+ "motor_clamp": {
+  "group": "print",
+  "col": "#4fa8bd",
+  "note": "printed motor clamp (2 halves) + 2 x 38 mm standoffs to the +u plate"
  },
- "servo": {
-  "group": "bought",
-  "col": "#1e1e20",
-  "note": "goBILDA 2000-0025-0003 servo (25-3 Speed)"
- },
- "servo_standoffs": {
+ "sq_servo_hub": {
   "group": "bought",
   "col": "#cfd2d8",
-  "note": "4 x 16 mm M4 standoffs, M4 x 10 screws at both ends (flat heads outside)"
+  "note": "1906 hub on the squishy servo + centre screw"
+ },
+ "sq_servo": {
+  "group": "bought",
+  "col": "#1e1e20",
+  "note": "squishy servo 2000-0025-0004 + 4 through bolts, washers, nylocs"
+ },
+ "sq_gear": {
+  "group": "bought",
+  "col": "#cfd2d8",
+  "note": "2302 48T on the squishy servo hub + 4 x M4 x 6"
+ },
+ "sq_pinion": {
+  "group": "bought",
+  "col": "#a9adb4",
+  "note": "2303 steel 30T on the squishy shaft"
+ },
+ "squishy": {
+  "group": "bought",
+  "col": "#7b5fd6",
+  "note": "the team's cast squishy wheel"
+ },
+ "sq_shaft": {
+  "group": "bought",
+  "col": "#a9adb4",
+  "note": "8 mm REX squishy shaft, 1611 bearings, 4 collars"
  },
  "servo_hub": {
   "group": "bought",
   "col": "#cfd2d8",
-  "note": "goBILDA 1906 servo hub"
+  "note": "1906 hub on the hood servo + centre screw"
+ },
+ "servo": {
+  "group": "bought",
+  "col": "#1e1e20",
+  "note": "hood servo 2000-0025-0003"
+ },
+ "servo_mount": {
+  "group": "bought",
+  "col": "#cfd2d8",
+  "note": "4 x 16 mm standoffs + their screws"
  },
  "pinion": {
   "group": "acetal",
   "col": "#d99a3f",
-  "note": "acetal 30T MOD 1.5 pinion"
+  "note": "hood pinion 30T, 2 layers + 4 x M4 x 10"
  },
  "fly_shaft": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "12 mm REX shaft, cut to 201.3 mm"
+  "note": "12 mm REX shaft, 201.4 mm"
  },
  "fly_bearings_plates": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "6801 bearings in the side plates"
+  "note": "6801 bearings in the side plates + shims"
  },
  "fly_spacers": {
   "group": "bought",
@@ -74,15 +129,20 @@
   "col": "#cfd2d8",
   "note": "2910 clamping collars"
  },
- "fly_hub": {
+ "hogback": {
   "group": "bought",
-  "col": "#cfd2d8",
-  "note": "1310 Hyper Hub, 12 mm REX"
+  "col": "#3b3f45",
+  "note": "Hogback 96 mm"
  },
  "steel_discs": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "2 steel flywheel discs (one a side) + 16 thread-forming M4 x 14"
+  "note": "2 steel flywheel discs + 16 thread-forming screws"
+ },
+ "fly_hub": {
+  "group": "bought",
+  "col": "#cfd2d8",
+  "note": "1310 Hyper Hub + 4 x M4 x 12"
  },
  "htd_pulleys": {
   "group": "bought",
@@ -94,25 +154,30 @@
   "col": "#19191a",
   "note": "HTD 5 mm 275 mm belt"
  },
- "sq_shaft": {
-  "group": "bought",
-  "col": "#a9adb4",
-  "note": "8 mm REX shaft cut to 182.1 mm, 1611 bearings, 4 collars"
- },
  "top_half": {
   "group": "print",
   "col": "#f2c94c",
-  "note": "printed POLLEN top half"
+  "note": "printed POLLEN top half (durable)"
  },
  "top_plates": {
   "group": "acetal",
   "col": "#2a2a2c",
-  "note": "top half plates (+u carries the sector)"
+  "note": "top half plates (+u carries the 40T sector)"
+ },
+ "top_layers": {
+  "group": "acetal",
+  "col": "#2a2a2c",
+  "note": "top half inner doublers (+u: 2nd 40T layer) and outer layers + their bolts"
+ },
+ "top_pins": {
+  "group": "bought",
+  "col": "#b8bbc1",
+  "note": "2 steel ISO 7379 shoulder-screw pins, M5 washers + nuts"
  },
  "top_hw": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "bearings, pins (22 mm standoffs), joint screws"
+  "note": "bearings, inserts, M3 x 12 joint screws"
  },
  "lower_half": {
   "group": "print",
@@ -127,17 +192,17 @@
  "lower_hw": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "bearings, joint screws, pawl pivot"
+  "note": "bearings, inserts, M3 x 8 joint screws"
  },
  "pawl": {
   "group": "acetal",
   "col": "#d99a3f",
-  "note": "acetal latch pawl"
+  "note": "latch pawl, 2 layers, on its 7 mm standoff pivot"
  },
  "nectar_tooth": {
   "group": "print",
   "col": "#4fa8bd",
-  "note": "printed NECTAR central tooth"
+  "note": "printed NECTAR tooth (durable)"
  },
  "nectar_plates": {
   "group": "acetal",
@@ -147,61 +212,16 @@
  "nectar_hw": {
   "group": "bought",
   "col": "#a9adb4",
-  "note": "bearings, joint screws"
+  "note": "bearings, inserts, M3 x 8 joint screws"
  },
  "latch_ring": {
   "group": "acetal",
   "col": "#5a7f8a",
-  "note": "acetal latch ring"
+  "note": "latch ring + its doubler (2 layers) + 2 join screws"
  },
  "latch_posts": {
   "group": "bought",
   "col": "#cfd2d8",
-  "note": "3 x 12 mm M4 standoffs"
- },
- "sq_servo": {
-  "group": "bought",
-  "col": "#1e1e20",
-  "note": "squishy servo: goBILDA 2000-0025-0004 Super Speed (continuous), 4 x M4 x 14 through the -u plate, washers + nylocs outside"
- },
- "sq_servo_hub": {
-  "group": "bought",
-  "col": "#cfd2d8",
-  "note": "1906 servo hub + M3 x 6 centre screw"
- },
- "sq_gear": {
-  "group": "bought",
-  "col": "#cfd2d8",
-  "note": "2302 aluminium 48T MOD 0.8 + 4 x M4 x 6 button heads"
- },
- "sq_pinion": {
-  "group": "bought",
-  "col": "#a9adb4",
-  "note": "2303 steel 30T MOD 0.8 on the squishy's 8 mm REX shaft"
- },
- "hogback": {
-  "group": "bought",
-  "col": "#3b3f45",
-  "note": "Hogback 96 mm"
- },
- "squishy": {
-  "group": "bought",
-  "col": "#7b5fd6",
-  "note": "the team's cast squishy wheel (3.5 in)"
- },
- "base_screws": {
-  "group": "bought",
-  "col": "#a9adb4",
-  "note": "6 x M4 into the gear's tapped holes"
- },
- "turret_3208": {
-  "group": "robot",
-  "col": "#b9bcc2",
-  "note": "the robot's goBILDA 3208 gear-driven turret (stays)"
- },
- "robot": {
-  "group": "robot",
-  "col": "#4a4d52",
-  "note": "the robot's turret plate + turret drive (stay)"
+  "note": "3 x 19 mm posts + their screws"
  }
 }
