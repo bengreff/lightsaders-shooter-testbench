@@ -84,8 +84,10 @@ unchanged, so the physics here is exactly v5 final's; the drawing is the durable
     steel gear on the squishy shaft (31.2 mm centres);
   - the hood servo is screwed to its plate on 4 standoffs, a doubler plate round its window; a printed clamp round the motor can
     is tied to the servo-side plate by 2 goBILDA 38 mm standoffs;
-  - the side plates are the FLOWER funnel's plates (its holes and window already cut), so the funnel can be bolted on later.
-- **Mass:** 3.15 kg (SolidWorks; prints solid, 100 % infill; the robot-side drive not counted); v5 final 2.68 kg. The team's POLLEN turret is 1.27 kg (counted from its CAD, prints at 1.0 g/cm3).
+  - the side plates are the turret's own outline: the FLOWER funnel's mounting shapes were removed on 2026-12-14;
+  - the base's 2 NECTAR side teeth are bolt-on 5 mm solid liners (a reprinted liner changes the NECTAR squeeze); squeeze POLLEN 1.5 mm,
+    NECTAR 3.0 mm (2026-12-14).
+- **Mass:** 3.06 kg (SolidWorks, 2026-12-14; prints solid, 100 % infill; the robot-side drive not counted); v5 final 2.68 kg, the 12-07 durable 3.15 kg. The team's POLLEN turret is 1.27 kg (counted from its CAD, prints at 1.0 g/cm3).
 
 ## Measured in this simulation
 | | |

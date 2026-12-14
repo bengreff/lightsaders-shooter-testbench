@@ -14,6 +14,11 @@
   "col": "#4fa8bd",
   "note": "printed base piece (durable)"
  },
+ "liners": {
+  "group": "print",
+  "col": "#2f7f96",
+  "note": "2 printed NECTAR liners (5 mm solid) in the base's pockets"
+ },
  "base_screws": {
   "group": "bought",
   "col": "#a9adb4",

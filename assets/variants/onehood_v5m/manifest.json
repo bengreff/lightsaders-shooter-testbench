@@ -8,8 +8,7 @@
     12.0
    ]
   ],
-  "cN": 4.15,
-  "cP": 2.2,
+  "cP": 1.5,
   "A_FIX": 34.5,
   "TRAVEL": 29.0,
   "OV": 5.5,
@@ -31,10 +30,10 @@
   "SQ_RIDGES": 6,
   "SQ_TIPMAX": 1,
   "H": 384.85,
-  "PRAD_EXIT": 1.1,
+  "PRAD_EXIT": 1.1193103,
   "RELIEF": 2.0,
   "PGAP": 2.0,
-  "PRAD": 1.1,
+  "PRAD": 1.1193103,
   "PUL_M": 24,
   "PUL_F": 24,
   "NDISC": 2,
@@ -45,7 +44,7 @@
   "NT_OV": 2.0,
   "TIP_BLEND": 12.0,
   "RECESS": 0.5,
-  "ARC_R": 125.5,
+  "ARC_R": 126.2,
   "ARC_A0": 38.0,
   "N_DIR": 38.0,
   "N_RET": 19.3,
@@ -62,6 +61,7 @@
   "V5_PS": 36.4,
   "V5_NC": 16.9,
   "V5_NS": 42.9,
+  "V5_PRADN": 1.125,
   "V5_SPEED": 180.0,
   "V5_SV_STALL": 0.918,
   "V5_SV_PROF": 1,
@@ -71,8 +71,7 @@
   "FLY_LAW": 2,
   "V5_MECH": 1,
   "V5_FRAME": 1,
-  "V5_LFROM": 38.0,
-  "V5_FUNNEL": 2
+  "V5_LFROM": 38.0
  },
  "mujoco_version": "3.13.0",
  "scene": "scene.xml",
@@ -83,8 +82,8 @@
   "nv": 92,
   "nu": 27,
   "nbody": 44,
-  "ngeom": 841,
-  "nmesh": 767
+  "ngeom": 843,
+  "nmesh": 769
  },
  "balls": [
   {
@@ -1430,10 +1429,10 @@
          362.0
         ]
        ],
-       "mass": 0.2079121854391063,
+       "mass": 0.20253000000000002,
        "r": 0.07211876918524213,
        "psi_deg": 56.88665974618349,
-       "I": 0.0019673899331743238,
+       "I": 0.0019076855,
        "parts": [
         "v_v5entry 17 g",
         "v_v5sidea 29 g",
@@ -1463,10 +1462,10 @@
          400.0
         ]
        ],
-       "mass": 0.3244104825570412,
+       "mass": 0.32055999999999996,
        "r": 0.06519249739193594,
        "psi_deg": 39.54700203654734,
-       "I": 0.0015058315755849313,
+       "I": 0.0014523926,
        "parts": [
         "v_v5top 53 g",
         "v_m_twing 8 g",
@@ -1499,10 +1498,10 @@
          218.0
         ]
        ],
-       "mass": 0.2214154135384724,
-       "r": 0.09737939032700244,
-       "psi_deg": 37.528629371543815,
-       "I": 0.003373127129010372,
+       "mass": 0.18458999999999998,
+       "r": 0.09238,
+       "psi_deg": 42.56686276350537,
+       "I": 0.0026621967999999998,
        "parts": [
         "v_v5ncen 42 g",
         "v_m_nplate 18 g",
@@ -1511,8 +1510,7 @@
         "v_m_nplate_m 18 g",
         "v_m_njoint_m 0 g",
         "v_m_nbear_m 9 g",
-        "v_m_nstrap 38 g",
-        "r3 tongue back pad +7.4 g (r ~148 mm)"
+        "v_m_nstrap 38 g"
        ]
       }
      ],
@@ -1539,7 +1537,7 @@
       "why": "2026-12-07 (Ben: 'OPTIMIZE the switching to settle AS FAST AS PHYSICALLY POSSIBLE while not breaking'): the robot's hood move = a trapezoid through speed gates, optimised (struct/switch_opt.py, differential evolution, real follower bodies, contact k 200-1000 N/mm) to the fastest settle within the parts' load limits (pins <= 190 / 150 N, landings <= 150 N, gear <= 85 N): arrive at the lower half's pickup (38 deg) at v1, the NECTAR tooth's (182) at v2, decelerating at a_app; |accel| <= a3 inside the NECTAR zone (the tooth rides the pin on gravity); land the NECTAR tooth at v4 and the lower half at v5 (rad, rad/s, rad/s2)"
      },
      "why": "servo torque = stall x (clip((e - Td w) / e_sat, -1, 1) - w / w0) at its output (e, w servo side, dead zone db), x ratio at the hood; the hood parts' weight m g r cos(psi0 - phi) dphi/dtheta and inertia I dphi/dtheta^2 picked up by their lost motion; the servo's rotor J x ratio^2 (guessed). Vendor: 0.918 N m stall, 0.09 s/60 deg at 6 V (retailer listings); loop gains guessed",
-     "bodies_why": "2026-12-07: Turret V5 Durable inertias (struct/inertia_forces.py: top half x1.24, lower half x1.30, NECTAR tooth x1.85, 100 % infill prints) Round 3 (2026-12-07 evening): the NECTAR tooth's tongue pad (+7.4 g SolidWorks) in the ncen body (struct/manifest_durable3_inertia.json); the switching profile re-simulated with it stays inside every load limit (package README)."
+     "bodies_why": "2026-12-07: Turret V5 Durable inertias (struct/inertia_forces.py: top half x1.24, lower half x1.30, NECTAR tooth x1.85, 100 % infill prints) 12-07 LL agent: the current CAD (NECTAR lip removed; every ball face 1 mm thinner): plow -5.38 g, arm -3.85 g, ncen 184.6 g; inertias less the removed skin (m r^2 at the face radius, derived). 12-07 LL agent: the current CAD (NECTAR lip removed; every ball face 1 mm thinner): plow -5.38 g, arm -3.85 g, ncen 184.6 g; inertias less the removed skin (m r^2 at the face radius, derived)."
     }
    }
   },
@@ -1920,8 +1918,8 @@
   "gate_tol": 0.005,
   "angle_travel_deg": 15.5,
   "inject_speed": 0.0,
-  "squeeze_pollen_mm": 2.2,
-  "squeeze_nectar_mm": 4.15,
+  "squeeze_pollen_mm": 1.5,
+  "squeeze_nectar_mm": 3.0,
   "offset": {
    "pollen": 0.0,
    "nectar": 0.0
@@ -2873,10 +2871,10 @@
    }
   },
   "v5": {
-   "face_pollen_mm": 118.3,
-   "face_nectar_mm": 135.85,
-   "gap_pollen_mm": 70.3,
-   "gap_nectar_mm": 87.85,
+   "face_pollen_mm": 119.0,
+   "face_nectar_mm": 137.0,
+   "gap_pollen_mm": 71.0,
+   "gap_nectar_mm": 89.0,
    "lanes_pollen": [
     [
      -14.7,
@@ -2922,7 +2920,7 @@
   "id": "onehood_v5m",
   "label": "v5 durable",
   "group": "Compare",
-  "describe": "Turret V5 DURABLE (2026-12-07, the final v5; team repo CAD/mechanisms/Turret V5 Durable): v5 final rebuilt to last 10,000 shots with fast POLLEN / NECTAR switching, drawn from the SolidWorks parts. Same ball contacts as v5 final: the flywheel (1 Hogback + 2 steel discs) on its own motor, the squishy feed on its own servo (goBILDA Super Speed, 1.6x up), ONE hood servo through a sector gear. New: prints solid (100 % infill); NECTAR strap 1.5x wider and deeper, its tongue backed by a pad; top-half plates 3 layers at the hub; hood gear and pinion doubled; steel shoulder-screw pins; a doubler round the hood servo; latch ring and pawl doubled; a clamp ties the motor to the servo-side plate. The hood switches with the REQUIRED optimised profile (speed gates at the pickups and landings, gentle in the NECTAR zone): POLLEN <-> NECTAR in about 0.7-0.8 s. MIXED fires POLLEN, NECTAR, ... in real time."
+  "describe": "Turret V5 DURABLE (team repo CAD/mechanisms/Turret V5 Durable), 2026-12-14 revision: squeeze POLLEN 1.5 mm / NECTAR 3.0 mm (every ball face moved 0.7 / 1.15 mm off the wheel); the FLOWER funnel mounting shapes removed from the side plates; no camera mount; the base's NECTAR side teeth are two bolt-on 5 mm solid liners (reprint a liner to change the NECTAR squeeze); the base's trough filled solid to the bed; screw holes 4.5 mm. Drawn from the SolidWorks parts. The flywheel (1 Hogback + 2 steel discs) on its own motor, the squishy feed on its own servo (goBILDA Super Speed, 1.6x up), ONE hood servo through a sector gear; prints solid (100 % infill). The hood switches with the REQUIRED optimised profile (speed gates at the pickups and landings, gentle in the NECTAR zone): POLLEN <-> NECTAR in about 0.7-0.8 s. MIXED fires POLLEN, NECTAR, ... in real time."
  },
  "parts": [
   {
@@ -2960,10 +2958,10 @@
  "drawn": {
   "source": "Turret V5 Durable: the durable SolidWorks exports (out/turret_cad/v5/durable/export, smooth, quadric to 0.02 mm) for every changed / new part; every other part as onehood_v5m draws it (team_cad_final)",
   "tool": "tools/v5_durable_visuals.py (+ tools/v5_teamcad_visuals.py)",
-  "parts": 249,
-  "geoms": 69,
+  "parts": 251,
+  "geoms": 71,
   "per_body": {
-   "frame": 99,
+   "frame": 101,
    "ext": 51,
    "hood": 17,
    "ncen": 13,
@@ -2972,7 +2970,7 @@
    "v5latch": 2,
    "squish": 5
   },
-  "faces": 240617,
+  "faces": 251609,
   "skipped": [
    "squishy wheel",
    "ref 3208-0004-0001 Turret Gear Ring (simplified)",
@@ -2985,7 +2983,7 @@
    "squishy pinion 30T": "drawn static with the 48T it meshes (the scene has no body for the servo's output)"
   },
   "note": "drawn-only (contype 0, conaffinity 0, mass 0); the old generator-drawn turret/funnel parts were removed; funnel.parts mesh names refer to the generator export, not to this scene",
-  "durable_parts": 87,
+  "durable_parts": 90,
   "removed_items": [
    "buttress screw p1",
    "buttress screw p2",
@@ -3021,8 +3019,10 @@
    "Top Half Plate Servo Side": "Top Half Plate Servo Side (acetal 3.175, durable)",
    "Top Half Plate Motor Side": "Top Half Plate Motor Side (acetal 3.175, durable)",
    "Latch Ring": "Latch Ring (acetal 3.175, durable)",
-   "Side Plate Servo Side": "Side Plate Servo Side (acetal 3.175, durable)"
+   "Side Plate Servo Side": "Side Plate Servo Side (acetal 3.175, durable)",
+   "Side Plate Motor Side": "Side Plate Motor Side (acetal 3.175)"
   },
-  "promoted": "2026-12-07: onehood_v5d (Turret V5 Durable, round 3) promoted to the public id onehood_v5m; v5 final backed up in out/turret_cad/v5/testbench_install/onehood_v5m_before_durable_2026-12-07"
+  "physics_source": "/Users/ben/lightsadersCode/BIOBUZZ/out/turret_cad/v5/durable/ll/phys/sq_d/onehood_v5m",
+  "promoted": "2026-12-14: onehood_v5d (squeeze 1.5 / 3.0, no funnel plates, liners) promoted to onehood_v5m"
  }
 }
