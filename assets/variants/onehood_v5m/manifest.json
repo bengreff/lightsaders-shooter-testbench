@@ -2920,7 +2920,7 @@
   "id": "onehood_v5m",
   "label": "v5 durable",
   "group": "Compare",
-  "describe": "Turret V5 DURABLE (team repo CAD/mechanisms/Turret V5 Durable), 2026-12-14 revision: squeeze POLLEN 1.5 mm / NECTAR 3.0 mm (every ball face moved 0.7 / 1.15 mm off the wheel); the FLOWER funnel mounting shapes removed from the side plates; no camera mount; the base's NECTAR side teeth are two bolt-on 5 mm solid liners (reprint a liner to change the NECTAR squeeze); the base's trough filled solid to the bed; screw holes 4.5 mm. Drawn from the SolidWorks parts. The flywheel (1 Hogback + 2 steel discs) on its own motor, the squishy feed on its own servo (goBILDA Super Speed, 1.6x up), ONE hood servo through a sector gear; prints solid (100 % infill). The hood switches with the REQUIRED optimised profile (speed gates at the pickups and landings, gentle in the NECTAR zone): POLLEN <-> NECTAR in about 0.7-0.8 s. MIXED fires POLLEN, NECTAR, ... in real time."
+  "describe": "Turret V5 DURABLE (team repo CAD/mechanisms/Turret V5 Durable), 2026-12-14 revision: squeeze POLLEN 1.5 mm / NECTAR 3.0 mm (every ball face moved 0.7 / 1.15 mm off the wheel); the FLOWER funnel mounting shapes removed from the side plates; no camera mount; the base's NECTAR side teeth are two bolt-on 5 mm solid liners (reprint a liner to change the NECTAR squeeze); the base's trough filled solid to the bed; screw holes 4.5 mm; every print stands flat on the bed and prints with no supports. Drawn from the SolidWorks parts. The flywheel (1 Hogback + 2 steel discs) on its own motor, the squishy feed on its own servo (goBILDA Super Speed, 1.6x up), ONE hood servo through a sector gear; prints solid (100 % infill). The hood switches with the REQUIRED optimised profile (speed gates at the pickups and landings, gentle in the NECTAR zone): POLLEN <-> NECTAR in about 0.7-0.8 s. MIXED fires POLLEN, NECTAR, ... in real time."
  },
  "parts": [
   {
@@ -2970,7 +2970,7 @@
    "v5latch": 2,
    "squish": 5
   },
-  "faces": 251609,
+  "faces": 260703,
   "skipped": [
    "squishy wheel",
    "ref 3208-0004-0001 Turret Gear Ring (simplified)",
@@ -3023,6 +3023,6 @@
    "Side Plate Motor Side": "Side Plate Motor Side (acetal 3.175)"
   },
   "physics_source": "/Users/ben/lightsadersCode/BIOBUZZ/out/turret_cad/v5/durable/ll/phys/sq_d/onehood_v5m",
-  "promoted": "2026-12-14: onehood_v5d (squeeze 1.5 / 3.0, no funnel plates, liners) promoted to onehood_v5m"
+  "promoted": "2026-12-14: onehood_v5d (squeeze 1.5 / 3.0, no funnel plates, liners; print fix: no supports) promoted to onehood_v5m"
  }
 }
